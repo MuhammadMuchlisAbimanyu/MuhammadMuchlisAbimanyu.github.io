@@ -108,9 +108,9 @@ async function openArt(code){ // di dalam claude.ai
  const room=await claude.use('room');if(!room)throw 0;const r=await room.join(code);const off=r.onPeers(c=>{for(const p of c.peers)if(!p.sameTab&&p.presence?.a)receive(p.presence.a.id,p.presence.a.m);for(const p of c.left)if(p.presence?.a)drop(p.presence.a.id)},()=>{G.link='putus'});
  return{send:m=>{G.link=r.connected()?'ok':'putus';r.presence({a:{id:ID,m}}).catch(()=>{})},close:()=>{off();r.leave().catch(()=>{})}}}
 let lib;const loadMqtt=()=>lib??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='mqtt.min.js';s.onload=ok;s.onerror=()=>{lib=null;s.remove();no()};document.head.append(s)});
-async function openWeb(code){ // web biasa: dua perantara umum sekaligus, jadi satu mati tidak menghentikan permainan
+async function openWeb(code){ // web biasa: tiga perantara umum sekaligus, jadi satu mati tidak menghentikan permainan; yang port 443 untuk WiFi yang memblokir port lain
  // shortcut: perantara umum tanpa jaminan layanan, pindah ke Supabase Realtime bila pemainnya sudah ramai
- await loadMqtt();const base=`adu-layangan-v1/${code}/`,dec=new TextDecoder,cl=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'].map(u=>{const c=mqtt.connect(u,{clientId:'adu'+rid(14),keepalive:15,reconnectPeriod:2000,connectTimeout:8000,clean:true,queueQoSZero:false,will:{topic:base+ID,payload:'',qos:0}});
+ await loadMqtt();const base=`adu-layangan-v1/${code}/`,dec=new TextDecoder,cl=[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://demo.tbmq.io:443/mqtt','demo']].map(([u,username])=>{const c=mqtt.connect(u,{username,clientId:'adu'+rid(14),keepalive:15,reconnectPeriod:2000,connectTimeout:8000,clean:true,queueQoSZero:false,will:{topic:base+ID,payload:'',qos:0}});
   c.on('connect',()=>c.subscribe(base+'+'));c.on('error',()=>{});c.on('message',(t,b)=>{const pid=t.slice(base.length);if(!b.length)return receive(pid,null);if(b.length>4096)return;let m;try{m=JSON.parse(dec.decode(b))}catch{return}receive(pid,m)});return c});
  return{send:m=>{const live=cl.filter(c=>c.connected);G.link=live.length?'ok':'putus';const s=JSON.stringify(m);for(const c of live)c.publish(base+ID,s)},close:()=>{for(const c of cl){if(c.connected)c.publish(base+ID,'');c.end()}}}}
 
