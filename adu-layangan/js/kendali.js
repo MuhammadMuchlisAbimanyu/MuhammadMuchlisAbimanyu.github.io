@@ -15,7 +15,8 @@ export class Kendali {
     const g = GULUNGAN[this.gul], k = this.k, bbn = clamp(k.T / k.spek.putusN, 0, 1), laju = clamp(i.laju ?? 1, .4, 1.6), aksi = k.putus ? DIAM : i.aksi; this.aksi = aksi;
     this.hx = redam(this.hx, clamp(i.hx, -1, 1), 14, dt); this.hy = redam(this.hy, clamp(i.hy, -1, 1), 14, dt); let dy = i.yaw - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); this.yaw += dy * (1 - Math.exp(-14 * dt)); this.x = i.x; this.z = i.z;
     this.fase = aksi === TARIK ? (this.fase + dt * 1.05 * laju) % 1 : redam(this.fase, this.fase > .5 ? 1 : 0, 5, dt) % 1; this.menarik = aksi === TARIK && this.fase < .6 ? Math.sin(this.fase / .6 * Math.PI) : 0;
-    let d = aksi === TARIK ? -3.1 * this.menarik * laju * (1 - bbn * .75) : aksi === ULUR ? (.4 + g.laju * .85 * k.tegang * k.tegang) * laju : aksi === GULUNG ? -g.laju * laju * (1 - bbn * .7) : 0;
+    // mengulur: benang lari ditarik layangan dan direm gesekan jari, jadi lajunya mengikuti tegangan
+    let d = aksi === TARIK ? -3.1 * this.menarik * laju * (1 - bbn * .75) : aksi === ULUR ? (.3 + g.laju * 1.1 * k.T / (k.T + .5 * k.spek.nom)) * laju : aksi === GULUNG ? -g.laju * laju * (1 - bbn * .7) : 0;
     if (k.L <= 4 && d < 0) d = 0; this.habis = k.L >= g.kapasitas && d > 0; if (this.habis) d = 0; this.dL = redam(this.dL, d, 16, dt); if (k.L >= g.kapasitas && this.dL > 0) this.dL = 0;
     this.#pegang(dt, tinggi); k.langkah(dt, angin, this.pegangan, this.v, this.hx, this.dL, tinggi);
   }

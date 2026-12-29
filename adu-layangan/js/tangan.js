@@ -68,7 +68,7 @@ export class SepasangTangan {
     this.tKeadaan += dt; const mau = this.pegang > .5 ? 'mengganti' : k.gulung ? 'menggulung' : k.ulur ? 'mengulur' : k.tarik ? 'menarik' : Math.abs(k.hx) > .3 ? 'mengatur' : k.hembus > .35 && k.tegang > .5 ? 'menahan' : k.tegang > .2 ? 'memegang' : 'santai'; if (mau !== this.keadaan && this.tKeadaan > .12) { this.keadaan = mau; this.tKeadaan = 0; }
     this.kencang = this.kencang ? k.tegang > .4 : k.tegang > .7;
     // tarikan benang diteruskan ke tangan lewat pegas teredam kritis: ikut ditarik saat beban naik, lalu diam
-    const gaya = k.beban * .055 + k.tegang * .006, w0 = 9, l0 = dt; for (const c of ['x', 'y', 'z']) { const t0 = k.arahBenang[c] * gaya, e = this.pegas[c] - t0, tmp = (this.vPegas[c] + w0 * e) * l0, ex = Math.exp(-w0 * l0); this.vPegas[c] = (this.vPegas[c] - w0 * tmp) * ex; this.pegas[c] = t0 + (e + tmp) * ex; }
+    const gaya = k.tarikan * .017, w0 = 9, l0 = dt; for (const c of ['x', 'y', 'z']) { const t0 = k.arahBenang[c] * gaya, e = this.pegas[c] - t0, tmp = (this.vPegas[c] + w0 * e) * l0, ex = Math.exp(-w0 * l0); this.vPegas[c] = (this.vPegas[c] - w0 * tmp) * ex; this.pegas[c] = t0 + (e + tmp) * ex; }
     const nf = Math.sin(t * 1.5) * .0025, lj = Math.sin(k.langkahKaki * Math.PI) * .008 * k.jalan;
     const hx = this.h.x, hy = this.h.y, bawah = -this.turun * .42 - clamp(k.pitch, -.6, 1) * .02;
     // kiri memegang gagang gulungan

@@ -1,4 +1,5 @@
 import { T, pipa, clamp, ANGIN_U, matriks } from './bantu.js';
+import { LAYANGAN } from './fisika.js';
 import { mergeGeometries } from '../pustaka/three.min.js';
 const V3 = T.Vector3, TAU = Math.PI * 2;
 // ---------- gambar kain. Satuan: -1..1, y ke atas (hidung)
@@ -45,7 +46,7 @@ export function buatLayangan(jenis, tex) {
   // tali kama ke satu titik tarik
   const tarik = new V3(0, .2 * S, .42 * S), gl = new T.BufferGeometry().setFromPoints(R.tali.flatMap(([x, y]) => [new V3(x * S, y * S, z(x, y)), tarik])); G.add(new T.LineSegments(gl, taliMat));
   const luar = new T.Group(); G.position.copy(tarik).negate(); luar.add(G);
-  const ekor = R.ekor.map(e => new Ekor(e, S, tarik, z)); return { jenis, grup: luar, isi: G, ekor, bahan: m, U, S };
+  const ekor = R.ekor.map(e => new Ekor(e, S, tarik, z)); return { jenis, grup: luar, isi: G, ekor, bahan: m, U, S, tarikZ: tarik.z, lentur: 1 };
 }
 // ekor pita: rantai Verlet yang ditiup angin
 class Ekor {
@@ -66,7 +67,8 @@ const X = new V3(), Y = new V3(), Z = new V3(), MM = new T.Matrix4(), QQ = new T
 /** Menyelaraskan model dengan keadaan fisika */
 export function selaras(model, k, dt, t, W, kam, matahari) {
   const g = model.grup, va = Math.hypot(W[0] - k.v[0], W[1] - k.v[1], W[2] - k.v[2]); g.position.set(...k.p); Z.set(...k.N).negate(); Y.set(...k.hidung).addScaledVector(Z, -Z.dot(Y.set(...k.hidung))).normalize(); X.crossVectors(Y, Z).normalize(); MM.makeBasis(X, Y, Z); QQ.setFromRotationMatrix(MM);
-  const gy = k.tanah ? 0 : .035 * (1 + (1 - k.tegang) * 3); QQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(Math.sin(t * 5.3) * gy, Math.sin(t * 3.7 + 1) * gy * 1.4, Math.sin(t * 4.4 + 2) * gy * .6))); model.siap ? g.quaternion.slerp(QQ, Math.min(1, dt * 16)) : g.quaternion.copy(QQ); model.siap = true;
+  const gy = k.tanah ? 0 : .012 * (1 + (1 - k.tegang) * 3); QQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(Math.sin(t * 5.3) * gy, Math.sin(t * 3.7 + 1) * gy * 1.4, Math.sin(t * 4.4 + 2) * gy * .6))); model.siap ? g.quaternion.slerp(QQ, Math.min(1, dt * 16)) : g.quaternion.copy(QQ); model.siap = true;
+  model.lentur += (.55 + .6 * Math.min(1.8, k.T / (LAYANGAN[model.jenis].nom || 20)) - model.lentur) * Math.min(1, dt * 14); model.isi.scale.z = model.lentur; model.isi.position.z = -model.tarikZ * model.lentur; // rangka bambu melengkung saat ditarik, merata saat kendur
   model.U.uFl.value = (.004 + .0022 * va * (1 + 2.5 * (1 - k.tegang))) * model.S; const s = Z.dot(matahari); model.bahan.emissiveIntensity = s < 0 ? .2 + .5 * -s : .16; // cahaya menembus kain dari belakang
   g.updateMatrixWorld(); for (const e of model.ekor) e.langkah(dt, g.matrixWorld, W, t, kam);
 }

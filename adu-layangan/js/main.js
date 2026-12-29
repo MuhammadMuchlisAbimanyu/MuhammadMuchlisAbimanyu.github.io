@@ -100,7 +100,7 @@ function tampilkan(dt) {
   adegan(dt); const W = angin.di(tampak.p), g = G.ganti, ada = !k.putus && !(g && !g.lepas), tg = ada ? k.tegang : 0;
   // tangan hidup di ruang kamera, digambar terpisah supaya tidak pernah menembus benda
   tangan.akar.position.copy(kam.position); tangan.akar.quaternion.copy(kam.quaternion); tangan.akar.translateY(-.12 * G.zoom); if (kam.aspect < 1) { tangan.akar.translateZ(-.21); tangan.akar.translateY(-.07); } arah.set(tali.r[6] - keluar.x, tali.r[7] - keluar.y, tali.r[8] - keluar.z).normalize().applyQuaternion(qk.copy(kam.quaternion).invert()); if (!(arah.lengthSq() > .5)) arah.set(0, .4, -.9);
-  tangan.langkah(dt, { hx: G.hx, hy: G.hy, tarik: G.aksi?.tarik ? 1 : 0, ulur: G.aksi?.ulur ? 1 : 0, gulung: G.aksi?.gl ? 1 : 0, dL: kd.dL, fase: kd.fase, tegang: tg, beban: clamp(k.T / k.spek.putusN, 0, 1) * (ada ? 1 : 0), hembus: angin.hembus, jalan: G.jalan, langkahKaki: G.langkahKaki, isi: 1 - k.L / GULUNGAN[G.gulungan].kapasitas * .92, arahBenang: arah, adaBenang: ada, pitch: G.pitch });
+  tangan.langkah(dt, { hx: G.hx, hy: G.hy, tarik: G.aksi?.tarik ? 1 : 0, ulur: G.aksi?.ulur ? 1 : 0, gulung: G.aksi?.gl ? 1 : 0, dL: kd.dL, fase: kd.fase, tegang: tg, beban: clamp(k.T / k.spek.putusN, 0, 1) * (ada ? 1 : 0), tarikan: ada ? clamp(k.T / k.spek.nom, 0, 3) : 0, hembus: angin.hembus, jalan: G.jalan, langkahKaki: G.langkahKaki, isi: 1 - k.L / GULUNGAN[G.gulungan].kapasitas * .92, arahBenang: arah, adaBenang: ada, pitch: G.pitch });
   keluar.copy(tangan.keluar); tangan.akar.localToWorld(keluar); const kl = [keluar.x, keluar.y, keluar.z];
   if (g && g.tukar && !g.lepas) { // dipegang di tangan kanan
     const p = tangan.kanan.grup.position; model.grup.scale.setScalar(.3); model.grup.position.set(p.x + .035, p.y + .17, p.z - .4).applyMatrix4(kam.matrixWorld); model.grup.quaternion.copy(kam.quaternion).multiply(new T.Quaternion().setFromEuler(new T.Euler(-.25 + Math.sin(t * 3) * .04, -.2, Math.sin(t * 2.2) * .05))); model.grup.updateMatrixWorld(); model.siap = false; for (const e of model.ekor) e.langkah(dt, model.grup.matrixWorld, W, t, kam.position, .3); model.grup.visible = tangan.turun < .98;
@@ -113,8 +113,8 @@ function tampilkan(dt) {
   const l = HD.cahaya; l.target.position.set(0, -.18, -.35).applyMatrix4(kam.matrixWorld); l.position.copy(MATAHARI).multiplyScalar(2).add(l.target.position); l.intensity = D.sun.intensity * .92; kam.getWorldDirection(depan);
   suara.langkah(dt, { angin: angin.laju, hembus: angin.hembus, tegang: tg, gesek: G.net?.lawan >= 0 ? clamp(.3 + G.net.luka / 14, 0, 1) : 0, dL: kd.dL, gulung: G.aksi?.gl || G.aksi?.ulur, va: V.len(V.sub(W, k.v)), adaLayangan: !k.tanah && !(g && !g.lepas), layangan: tampak.p, kam, depan });
 }
-/** benang tegang tampak hampir lurus, benang kendur melengkung */
-const panjangTampak = (d, k) => clamp(k.L, d * 1.0008, d * (1.002 + (1 - k.tegang) * .012));
+/** panjang benang yang digambar: lendutan parabola dari angin dan beratnya; benang tegang hampir lurus */
+const panjangTampak = (d, k) => clamp(k.L, d * 1.0008, d * (1.0015 + k.lendut + (1 - k.tegang) * .008));
 const titik = new Float64Array((tali.n + 4) * 3), sementara = new Float64Array((tali.n + 4 + LILIT) * 3), tampilan = new Map, kaitan = new Map; let nTitik = 0;
 const warnaRusak = q => Math.max(halus(k.T / k.spek.putusN, .55, 1), q ? clamp((100 - q.hp) / 80, 0, 1) : 0);
 /** menggambar benang pemain lain dan benang sendiri; yang sedang terkait ditekuk ke satu titik temu dan melilit */

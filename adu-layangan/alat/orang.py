@@ -53,7 +53,11 @@ def bobot(v,bagian):
         if k.startswith(('lengan','hasta','tangan')) : 
             s=-1 if k.endswith('Ki') else 1;D[:,j]+=np.where(v[:,0]*s<.12,.3,0)
             if bagian=='baju' and not k.startswith('lengan'): D[:,j]+=.5
+            if bagian=='celana': D[:,j]+=9          # tangan menggantung di samping paha: tanpa ini kain celana ikut terangkat bersama tangan
+            if bagian=='kulit': D[:,j]+=np.where((v[:,1]<.6)|(np.abs(v[:,0])<.165)&(v[:,1]<1.05),9,0)
         if k.startswith(('paha','betis','kaki')): s=-1 if k.endswith('Ki') else 1;D[:,j]+=np.where(v[:,0]*s<0,.3,0)
+        if k.startswith(('paha','betis','kaki')) and bagian=='kulit': D[:,j]+=np.where(v[:,1]>.6,9,0)          # kulit di atas lutut yang terlihat hanya tangan, badan, dan kepala
+        if k.startswith(('paha','betis','kaki')) and bagian=='baju': D[:,j]+=9
         if bagian in('rambut',): D[:,j]+=0 if k=='kepala' else 9
         if bagian=='sandal': D[:,j]+=0 if k.startswith('kaki') else 9
     D=np.maximum(D,.004);w=1/D**5;ix=np.argsort(-w,1)[:,:4];w=np.take_along_axis(w,ix,1);return ix,w/w.sum(1,keepdims=True)
@@ -66,6 +70,7 @@ for b,f in F.items():
             q=np.linalg.norm((v-[s*.031,1.668,.082])/[1,.62,1],axis=1);c[q<.0165]=(.75,.72,.68);c[q<.0095]=(.02,.015,.012);a=(np.abs(v[:,1]-1.69-.12*(np.abs(v[:,0])-.03))<.0065)&(np.abs(v[:,0]-s*.034)<.022)&(v[:,2]>.06);c[a]=(.05,.03,.025)
         m=(np.abs(v[:,1]-1.592)<.0075)&(np.abs(v[:,0])<.026)&(v[:,2]>.06);c[m]=(.36,.13,.1)
     c=c*(.8+.2*np.clip(v[:,1:2]*3-0 if b!='baju' else 1,0,1))
+    ix,w=bobot(v,b);lg=np.array([k.startswith(('lengan','hasta','tangan')) for k in N]);assert b!='celana' or (w*lg[ix]).sum(1).max()<.01,'celana tidak boleh ikut tangan'
     V.append(v);Nn.append(n);C.append(c);I.append(t[:,::1]+of);of+=len(v);B.append(bobot(v,b))
 V=np.concatenate(V).astype('f4');Nn=np.concatenate(Nn).astype('f4');C=np.concatenate(C).astype('f4');I=np.concatenate(I);Jx=np.concatenate([b[0] for b in B]).astype('u1');Wt=np.concatenate([b[1] for b in B]).astype('f4')
 # arah segitiga mengikuti normal
