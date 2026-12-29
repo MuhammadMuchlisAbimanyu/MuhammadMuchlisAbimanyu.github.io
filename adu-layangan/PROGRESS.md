@@ -1,23 +1,21 @@
-# Adu Layangan: catatan lanjutan
+# Layangan Kampung 3D: catatan lanjutan
 
-**Tujuan:** game adu layangan realtime 2 sampai 8 pemain, dibuka lewat link tanpa login. Diminta pemilik 29 Desember 2026.
+**Tujuan:** simulasi layangan 3D orang pertama yang langsung dimainkan lewat link. Diminta pemilik 29 Desember 2026 lewat prompt panjang (dunia kampung Indonesia, dua tangan bertulang, benang dan angin berfisika, 5 layangan, 4 gulungan, suara, menu, HP dan laptop).
+**Alamat:** https://muhammadmuchlisabimanyu.github.io/adu-layangan/. Atas permintaan pemilik (29 Desember 2026), game ini menggantikan game 2D multipemain "Adu Layangan" di alamat yang sama. Game lama ada di riwayat git, commit `72b0c51`, folder `adu-layangan`.
 
-**Alamat:** https://muhammadmuchlisabimanyu.github.io/adu-layangan/ (link ruang: tambah `#kode`)
-
-**Selesai**
-- `index.html`: seluruh game (aturan, jaringan, gambar, suara, menu).
-- `mqtt.min.js`: pustaka MQTT.js 5.10.1 (lisensi MIT), jangan diubah.
-- `uji.cjs`: uji otomatis dengan beberapa browser lewat perantara MQTT lokal. Semua lulus.
+**Selesai:** semua fase prompt. Peta berkas di `README.md`.
 
 **Keputusan**
-- Tiap pemain menghitung layangannya sendiri dan mengirim keadaan utuh 15 kali per detik; pesan hilang tidak merusak permainan.
-- Putusnya benang diputuskan pemilik benang itu.
-- Pemegang waktu ronde = pemain tersinkron dengan id terkecil; bot hanya milik dia.
-- Perantara pesan: EMQX, HiveMQ, dan demo TBMQ (port 443, untuk WiFi yang memblokir port lain) sekaligus, tanpa akun dan kunci. Tidak ada jaminan layanan dan tidak ada anti-curang. Bila ramai, pindah ke Supabase Realtime. mqtt.eclipseprojects.io dicoba 29 Desember 2026: tidak menjawab.
-- `openArt` di `index.html` adalah jalur untuk versi artifact claude.ai.
+- Fisika sendiri (bukan mesin umum): layangan bidang datar bertali kama, benang hanya bisa menarik. Ulur terus-menerus membuatnya turun, seperti aslinya.
+- Tetikus menggerakkan tangan dan sedikit kamera; Spasi untuk melihat bebas. "Bantu mata" menggeser pandangan pelan, bisa dimatikan.
+- Tangan digambar di adegan terpisah dengan bayangan sendiri supaya tidak menembus benda.
+- Hanya tangan yang GLB. Dunia, layangan, dan gulungan dibuat kode, tekstur dari `alat/tekstur.py`, supaya unduhan kecil dan bebas lisensi.
+- Tanpa ambient occlusion layar penuh, karena berat. Resolusi turun sendiri bila di bawah sekitar 42 FPS.
 
-**Mengetes:** `npm i --no-save aedes@0.51.3 ws`, buat `/tmp/k.pem` dan `/tmp/c.pem` (openssl, sertifikat sendiri), lalu `node uji.cjs`. Letak Playwright dan Chrome tertulis di berkas itu.
+**Jebakan:** `absarc` dengan sudut lebih dari 2 pi menghasilkan busur kosong. `alphaToCoverage` merusak daun jauh.
 
-**Belum diuji:** HP sungguhan.
+**Mengetes:** `node uji/fisika.mjs`, `node uji/main.cjs` (sekitar 7 menit tanpa GPU).
+
+**Belum:** diuji di HP dan GPU sungguhan, jadi FPS sebenarnya belum diketahui. Layangan belum tersangkut di pohon atau kabel. Belum ada pemain lain (multipemain).
 
 **Berikutnya:** menunggu masukan pemilik sesudah dimainkan.
