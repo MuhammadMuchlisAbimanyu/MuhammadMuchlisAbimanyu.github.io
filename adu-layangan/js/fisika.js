@@ -13,11 +13,11 @@ export const V = {
 
 // nom = tegangan wajar di angin sedang (N), tajam = penyeimbang adu benang hasil simulasi. luas m2, massa kg, bridle = sudut tali kama (rad), setir = daya belok, stabil = daya kembali tegak
 export const LAYANGAN = {
-  wajik: { nama: 'Wajik', ket: 'Klasik dan jinak. Cocok untuk mulai.', luas: 1.15, massa: .2, bridle: .34, cd: .1, setir: 5.2, stabil: 6.5, redam: 3.2, goyang: .5, putusN: 95, nom: 16, tajam: 0.905 },
+  wajik: { nama: 'Wajik', ket: 'Klasik dan jinak. Cocok untuk mulai.', luas: 1.15, massa: .2, bridle: .34, cd: .1, setir: 5.2, stabil: 6.5, redam: 3.2, goyang: .5, putusN: 95, nom: 16, tajam: .944 },
   wau: { nama: 'Wau', ket: 'Sayap lebar berukir. Beloknya lebar dan tenang.', luas: 2.1, massa: .5, bridle: .31, cd: .12, setir: 3.2, stabil: 4.2, redam: 2.6, goyang: .8, putusN: 165, nom: 39, tajam: 0.97 },
-  bebean: { nama: 'Bebean', ket: 'Bentuk ikan dari Bali. Berat, tarikannya kuat.', luas: 2.5, massa: .75, bridle: .33, cd: .13, setir: 3.6, stabil: 5, redam: 2.8, goyang: .7, putusN: 190, nom: 48, tajam: 0.99 },
-  janggan: { nama: 'Janggan', ket: 'Berekor naga panjang. Lambat, anggun, perlu angin.', luas: 2.8, massa: .8, bridle: .37, cd: .15, setir: 2.3, stabil: 5.6, redam: 3.4, goyang: .3, putusN: 190, nom: 53, tajam: 1.18 },
-  delta: { nama: 'Delta', ket: 'Sayap segitiga modern. Terbang tinggi, lincah.', luas: 1.5, massa: .22, bridle: .24, cd: .07, setir: 6.8, stabil: 5.4, redam: 2.7, goyang: .9, putusN: 105, nom: 21, tajam: 0.985 },
+  bebean: { nama: 'Bebean', ket: 'Bentuk ikan dari Bali. Berat, tarikannya kuat.', luas: 2.5, massa: .75, bridle: .33, cd: .13, setir: 3.6, stabil: 5, redam: 2.8, goyang: .7, putusN: 190, nom: 48, tajam: 1.002 },
+  janggan: { nama: 'Janggan', ket: 'Berekor naga panjang. Lambat, anggun, perlu angin.', luas: 2.8, massa: .8, bridle: .37, cd: .15, setir: 2.3, stabil: 5.6, redam: 3.4, goyang: .3, putusN: 190, nom: 53, tajam: 1.114 },
+  delta: { nama: 'Delta', ket: 'Sayap segitiga modern. Terbang tinggi, lincah.', luas: 1.5, massa: .22, bridle: .24, cd: .07, setir: 6.8, stabil: 5.4, redam: 2.7, goyang: .9, putusN: 105, nom: 21, tajam: 0.978 },
 };
 export const GULUNGAN = {
   kaleng: { nama: 'Plastik', ket: 'Ringan dan sederhana.', kapasitas: 90, laju: 2.6 },

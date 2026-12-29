@@ -13,6 +13,9 @@
 - Fisika sendiri, langkah tetap 1/120 detik, gambar dihaluskan di antara dua langkah. `Kendali` satu-satunya jalur masukan ke layangan.
 - `Ruang` menentukan semuanya; klien hanya mengirim masukan 20 kali per detik. Klien meramal layangannya sendiri lalu melunasi selisih pelan. Angin fungsi murni dari waktu ruang.
 - Benang: gerak benang dikali tegangan dan sudut silang memotong; benang yang ikut bergerak lebih tahan. Semua kursi mulai pada z sama, karena selisih 1 m memberi keuntungan 63 banding 37.
+- Permintaan pemilik 29 Desember 15.48: benang **terkait**, tidak tembus. Titik temu disatukan di `Ruang` (gaya dikirim di foto, ikut diramal klien) dan digambar menekuk serta melilit (`lilitkan` di `pita.js`). Kerusakan terlihat: bilah di atas layangan, angka melayang, tepi layar merah. Di lobi benang juga terkait dan bisa rusak, tanpa poin; hanya mode bebas yang tanpa kerusakan.
+- Permintaan pemilik 15.49: **posisi pemain dikunci** di satu garis berjarak 7 m selama bertanding, arah badan tidak menggeser titik tarik. Berjalan hanya di lobi dan mode bebas.
+- `tajam` tiap layangan disetel lewat simulasi bot bergaya manusia (sekitar 40 sampai 60%). Ubah angka gesekan = ukur ulang.
 - Tanpa server, ruang berjalan di browser pembuat ruang (perantara MQTT umum). Server siap di `server/`, belum dipasang.
 - Ranked belum dibuat: perlu server, akun, dan basis data. Tombolnya sengaja tidak ada.
 

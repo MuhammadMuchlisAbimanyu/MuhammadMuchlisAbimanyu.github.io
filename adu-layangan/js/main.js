@@ -3,9 +3,8 @@ import { muatSemua } from './muat.js';
 import { buatDunia, tinggi, MATAHARI } from './dunia.js';
 import { Angin, Layangan, Benang, LAYANGAN, GULUNGAN, V } from './fisika.js';
 import { Kendali, LANGKAH, DIAM, TARIK, ULUR, GULUNG } from './kendali.js';
-import { terdekat } from './ruang.js';
-import { Pita } from './pita.js';
-import { Rekan, WARNA } from './pemain.js';
+import { Pita, LILIT, dekat, lilitkan } from './pita.js';
+import { Rekan, Batang, WARNA } from './pemain.js';
 import { Mabar } from './jaringan.js';
 import { buatLayangan, selaras } from './layangan.js';
 import { SepasangTangan } from './tangan.js';
@@ -23,7 +22,7 @@ renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault
 const kam = new T.PerspectiveCamera(66, 1, .05, 1700), scene = new T.Scene();
 const G = window.__layangan = { mode: 'menu', x: 0, z: 0, yaw: 0, pitch: .5, vx: 0, vz: 0, hx: 0, hy: 0, tombol: {}, laju: 1, jenis: S.layangan, gulungan: S.gulungan, zoom: 0, ganti: null, langkahKaki: 0, jalan: 0, tBebas: 0, akum: 0, net: null, ukuran: 1, siap: false, fps: 60 };
 const angin = G.angin = new Angin(S.angin), kd = G.kd = new Kendali(G.jenis, G.gulungan), k = G.k = kd.k, tali = G.tali = new Benang(32), suara = G.suara = new Suara(S.volume);
-let D, tangan, model, pita, kilat, tex, warga = [], tPrev = 0, tGame = 0; const depan = new V3(), rekan = G.rekan = new Map, tampak = G.tampak = Object.create(k), lalu = { p: [...k.p], N: [...k.N], h: [...k.hidung] };
+let D, tangan, model, pita, batang, kilat, tex, warga = [], tPrev = 0, tGame = 0; const depan = new V3(), rekan = G.rekan = new Map, tampak = G.tampak = Object.create(k), lalu = { p: [...k.p], N: [...k.N], h: [...k.hidung] };
 
 const HD = { cahaya: null };
 async function mulaiMuat() {
@@ -31,7 +30,7 @@ async function mulaiMuat() {
   tex = await muatSemua(renderer, lapor); D = await buatDunia(scene, renderer, tex, KW, lapor); lapor('Menyiapkan tangan dan layangan', .82); await new Promise(r => setTimeout(r));
   tangan = G.tangan = new SepasangTangan(tex); tangan.scene.environment = D.env; tangan.scene.environmentIntensity = .85; tangan.gantiGulungan(G.gulungan);
   const l = HD.cahaya = new T.DirectionalLight(0xffeed0, 4); l.castShadow = true; Object.assign(l.shadow.camera, { left: -.62, right: .62, top: .62, bottom: -.62, near: .1, far: 4 }); l.shadow.mapSize.setScalar([512, 1024, 2048][KW]); l.shadow.bias = -.0006; l.shadow.normalBias = .0025; l.shadow.radius = 2; tangan.scene.add(l, l.target);
-  pita = G.pita = new Pita(tali.n + 3); scene.add(pita.mesh); kilat = percik(); scene.add(kilat); pasangLayangan(G.jenis); awal();
+  pita = G.pita = new Pita(tali.n + 3 + LILIT); batang = new Batang(scene); scene.add(pita.mesh); kilat = percik(); scene.add(kilat); pasangLayangan(G.jenis); awal();
   // layangan warga di kejauhan, memakai fisika yang sama
   for (const [j, x, z, L, s] of [['delta', -78, -62, 46, 1], ['wajik', -22, -128, 52, 2], ['bebean', 84, -70, 58, 3]].slice(0, KW ? 3 : 2)) { const f = new Layangan(j), m = buatLayangan(j, tex); f.L = L; f.taruh([x, L * .7, z - L * .6], [0, 0, 0]); scene.add(m.grup, ...m.ekor.map(e => e.mesh)); warga.push({ f, m, a: [x, 1.4, z], s }); }
   lapor('Merapikan cahaya', .92); await new Promise(r => setTimeout(r)); ukur(); for (let i = 0; i < 480; i++) { angin.langkah(LANGKAH); simulasi(LANGKAH, true); } catat(); haluskan(1); tampilkan(1 / 60); await renderer.compileAsync(scene, kam).catch(() => { }); gambar();
@@ -59,13 +58,14 @@ function masukan(dt) { // tetikus, tuts, dan sentuh sudah dikumpulkan ui.js ke G
   // bantuan pandangan: hanya menggeser pelan bila layangan hampir keluar layar, dan berhenti selama pemain melihat bebas
   if ((S.bantu || !main) && G.tBebas <= 0 && !k.putus && !G.ganti && !k.tanah) { const r = V.sub(tampak.p, [G.x, tinggi(G.x, G.z) + 1.6, G.z]), y = Math.atan2(-r[0], -r[2]), p = Math.atan2(r[1], Math.hypot(r[0], r[2])); let dy = y - G.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const zm = 1 - G.zoom * .95, dp = p - (kam.aspect < 1 ? .14 : .3) * zm - G.pitch, ly = .3 * Math.min(1, kam.aspect) * zm, lp = .12 * zm, e = (v, l) => Math.sign(v) * Math.max(0, Math.abs(v) - l); G.yaw += e(dy, ly) * (1 - Math.exp(-(1.6 + 3 * G.zoom) * dt)) * (p > 1.25 ? .3 : 1); G.pitch += e(dp, lp) * (1 - Math.exp(-(1.6 + 3 * G.zoom) * dt)); }
   // berjalan
+  const diam = G.net?.kunci; if (diam && main && (b.w || b.a || b.s || b.d || gx.wx || gx.wy) && !(G.tDiam > tGame)) { G.tDiam = tGame + 6; ui.pesan('Posisi dikunci selama bertanding supaya adil.', 2); } if (diam) { b.w = b.a = b.s = b.d = false; gx.wx = gx.wy = 0; }
   let fx = main ? (b.d ? 1 : 0) - (b.a ? 1 : 0) + gx.wx : 0, fz = main ? (b.w ? 1 : 0) - (b.s ? 1 : 0) + gx.wy : 0; const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; } const s = Math.sin(G.yaw), c = Math.cos(G.yaw), v = 2.3; G.vx = redam(G.vx, (fx * c - fz * s) * v, 7, dt); G.vz = redam(G.vz, (-fx * s - fz * c) * v, 7, dt); let nx = clamp(G.x + G.vx * dt, -31, 43), nz = clamp(G.z + G.vz * dt, -64, 42);
   for (const [hx, hz, r] of D.halang) { const dx = nx - hx, dz = nz - hz, q = Math.hypot(dx, dz), R = r + .35; if (q < R) { nx = hx + dx / (q || 1) * R; nz = hz + dz / (q || 1) * R; } } G.x = nx; G.z = nz; const lj = Math.hypot(G.vx, G.vz); G.jalan = redam(G.jalan, clamp(lj / 2, 0, 1), 8, dt); const lama = Math.floor(G.langkahKaki); G.langkahKaki += lj * dt / .72; if (Math.floor(G.langkahKaki) !== lama && lj > .5) suara.kaki(Math.hypot(G.x, G.z - 1) < 3);
   G.zoom = redam(G.zoom, b.zoom && main ? 1 : 0, 7, dt);
 }
 function simulasi(dt, sunyi) { // satu langkah tetap
   const b = G.tombol, main = G.mode === 'main', bisa = main && !G.ganti && !k.putus && !G.tukarG && !ui.buka, aksi = !bisa ? DIAM : b.tarik ? TARIK : b.ulur ? ULUR : b.gulung ? GULUNG : DIAM; G.aksi = { tarik: aksi === TARIK, ulur: aksi === ULUR, gl: aksi === GULUNG }; const i = { x: G.x, z: G.z, yaw: G.yaw, hx: G.hx, hy: G.hy, aksi, laju: G.laju };
-  if (!G.ganti || G.ganti.lepas) { kd.langkah(dt, angin, i, tinggi); if (kd.habis && main) ui.pesan('Benang habis. Ganti gulungan yang lebih panjang.'); if (G.net) { k.beban = Math.min(k.beban, .9); const u = G.net.utang; if (u) { const f = 1 - Math.exp(-4 * dt); for (let n = 0; n < 3; n++) { k.p[n] += u.p[n] * f; k.v[n] += u.v[n] * f; u.p[n] *= 1 - f; u.v[n] *= 1 - f; } k.L += u.L * f; u.L *= 1 - f; } } } else { kd.x = G.x; kd.z = G.z; kd.yaw = G.yaw; }
+  if (!G.ganti || G.ganti.lepas) { kd.langkah(dt, angin, i, tinggi); if (kd.habis && main) ui.pesan('Benang habis. Ganti gulungan yang lebih panjang.'); if (G.net) { k.beban = Math.min(k.beban, .9); if (G.net.F) k.v = V.add(k.v, G.net.F, dt); const u = G.net.utang; if (u) { const f = 1 - Math.exp(-4 * dt); for (let n = 0; n < 3; n++) { k.p[n] += u.p[n] * f; k.v[n] += u.v[n] * f; u.p[n] *= 1 - f; u.v[n] *= 1 - f; } k.L += u.L * f; u.L *= 1 - f; } } } else { kd.x = G.x; kd.z = G.z; kd.yaw = G.yaw; }
   if (k.putus && !G.sudahPutus) { G.sudahPutus = true; if (!sunyi) { suara.putus(); navigator.vibrate?.(180); if (main && !G.net?.tanding) ui.pesan(sentuh ? 'Benang putus. Ketuk Terbangkan.' : 'Benang putus. Tekan F untuk menerbangkan yang baru.', 6); } } if (!k.putus) G.sudahPutus = false;
   if (!G.net) for (const w of warga) { w.f.langkah(dt, angin, w.a, T0, Math.sin(angin.t * .23 + w.s * 2) * .45, 0, tinggi); if (w.f.tanah || w.f.putus) w.f.taruh([w.a[0], w.f.L * .75, w.a[2] - w.f.L * .55], [0, 0, 0]); }
 }
@@ -73,12 +73,12 @@ function simulasi(dt, sunyi) { // satu langkah tetap
 function maju(dt) { tGame += dt; masukan(dt); jaringanMaju(dt); G.akum = Math.min(G.akum + dt, .12); while (G.akum >= LANGKAH) { G.akum -= LANGKAH; catat(); angin.langkah(LANGKAH); simulasi(LANGKAH); } haluskan(G.akum / LANGKAH); tampilkan(dt); }
 // ---------- bermain bersama
 function mulaiMabar(opsi) { tutupMabar(); const m = new Mabar({ nama: S.nama, kit: () => ({ j: G.jenis, g: G.gulungan }), onInfo: i => infoRuang(i), onKabar: a => ui.kabar(a, G), onTutup: p => { tutupMabar(true); ui.putusRuang(p); } }); G.net = { m, utang: null, sejarah: [], hp: 100, luka: 0, lawan: -1, lahir: null, fotoLalu: null }; for (const w of warga) { w.m.grup.visible = false; w.m.ekor.forEach(e => e.mesh.visible = false); } const p = opsi.kode ? m.gabung(opsi.kode) : m.buat(opsi); p.catch(() => { if (G.net?.m === m) { tutupMabar(true); ui.putusRuang('Tidak bisa tersambung. Periksa internet Anda.'); } }); return m; }
-function tutupMabar(diam) { const n = G.net; if (!n) return; if (!diam) n.m.tutup(); G.net = null; for (const r of rekan.values()) r.buang(); rekan.clear(); kilat.visible = false; for (const w of warga) { w.m.grup.visible = true; w.m.ekor.forEach(e => e.mesh.visible = true); } }
+function tutupMabar(diam) { const n = G.net; if (!n) return; if (!diam) n.m.tutup(); G.net = null; kd.kunci = false; tampilan.clear(); kaitan.clear(); for (const r of rekan.values()) r.buang(); rekan.clear(); kilat.visible = false; for (const w of warga) { w.m.grup.visible = true; w.m.ekor.forEach(e => e.mesh.visible = true); } }
 function infoRuang(i) { const n = G.net; if (!n) return; for (const a of i.p) { if (a.id === n.m.id) continue; const r = rekan.get(a.sl); r ? r.perbarui(a) : rekan.set(a.sl, new Rekan(scene, tex, a)); } for (const [s, r] of rekan) if (!i.p.some(a => a.sl === s && a.id !== n.m.id)) { r.buang(); rekan.delete(s); } ui.ruang(i, G); }
 function jaringanMaju(dt) {
   const n = G.net; if (!n) return; const m = n.m; m.langkah([G.x, G.z, G.yaw, G.pitch, G.hx, G.hy, G.aksi?.tarik ? 1 : G.aksi?.ulur ? 2 : G.aksi?.gl ? 3 : 0, G.laju, G.jalan]); const f = m.baru; if (!f || m.slot === undefined) return; const j = m.jam, a = f.p.find(q => q[0] === m.slot); if (!a) return;
   const at = f.w + (j - f.t), da = at - angin.t; if (Math.abs(da) > .6) { angin.t = at; } else angin.t += da * Math.min(1, dt * 1.5); if (m.info && S.angin && angin.dasar !== undefined) angin.set(m.info.a);
-  n.hp = a[21]; n.luka = a[22]; n.lawan = a[23]; n.tanding = !!(a[24] & 64); n.kebal = !!(a[24] & 8); n.fase = m.info?.f; n.sisa = f.s;
+  n.hp = a[21]; n.luka = a[22]; n.lawan = a[23]; n.F = a[23] >= 0 ? a.slice(28, 31) : null; n.adu = !!(a[24] & 128); n.kunci = kd.kunci = !!(a[24] & 256); if (n.kunci) { if (Math.hypot(G.x - a[1], G.z - a[2]) > .01) { G.x = a[1]; G.z = a[2]; } } ui.rusak(n, tampilan, G, kam); n.tanding = !!(a[24] & 64); n.kebal = !!(a[24] & 8); n.fase = m.info?.f; n.sisa = f.s;
   if (f === n.fotoLalu) return; n.fotoLalu = f; const sp = a.slice(10, 13), sv = a.slice(13, 16), putus = !!(a[24] & 1);
   if (n.lahir === null) { n.lahir = a[25]; G.x = a[1]; G.z = a[2]; kd.letak(G.x, G.z, G.yaw, tinggi); k.taruh(sp, sv); k.hidung = a.slice(16, 19); k.L = a[19]; lompat(); return; }
   if (a[25] !== n.lahir) { n.lahir = a[25]; n.utang = null; if (!G.ganti) { k.taruh(sp, sv); k.hidung = a.slice(16, 19); k.L = a[19]; lompat(); } return; } if (G.ganti || a[24] & 4) { n.utang = null; return; }
@@ -105,14 +105,27 @@ function tampilkan(dt) {
   if (g && g.tukar && !g.lepas) { // dipegang di tangan kanan
     const p = tangan.kanan.grup.position; model.grup.scale.setScalar(.3); model.grup.position.set(p.x + .035, p.y + .17, p.z - .4).applyMatrix4(kam.matrixWorld); model.grup.quaternion.copy(kam.quaternion).multiply(new T.Quaternion().setFromEuler(new T.Euler(-.25 + Math.sin(t * 3) * .04, -.2, Math.sin(t * 2.2) * .05))); model.grup.updateMatrixWorld(); model.siap = false; for (const e of model.ekor) e.langkah(dt, model.grup.matrixWorld, W, t, kam.position, .3); model.grup.visible = tangan.turun < .98;
   } else if (!(g && !g.lepas)) { selaras(model, tampak, dt, t, W, kam.position, MATAHARI); if (g) { const q = halus(g.t, 2.15, 2.85); model.grup.position.lerpVectors(g.dari, model.grup.position, q); model.grup.scale.setScalar(lerp(.3, 1, q)); } }
-  const px = 2 * Math.tan(kam.fov * Math.PI / 360) / (innerHeight * renderer.getPixelRatio()), n = G.net; pita.mesh.visible = G.adaBenang = ada; if (ada) { const u = g ? model.grup.position.toArray() : tampak.p; tali.langkah(dt, kl, u, Math.max(V.len(V.sub(u, kl)), k.L * (1 + (1 - k.tegang) * .02) + (g ? .1 : 0)), angin, tinggi); const v = new V3(); for (let i = 0; i < 2; i++) { v.copy(tangan.jalur[i]); tangan.akar.localToWorld(v); titik.set([v.x, v.y, v.z], i * 3); } titik.set(tali.r.subarray(0, 3), 6); v.set(tali.r[3] - tali.r[0], tali.r[4] - tali.r[1], tali.r[5] - tali.r[2]).setLength(.09); titik.set([tali.r[0] + v.x, tali.r[1] + v.y, tali.r[2] + v.z], 9); titik.set(tali.r.subarray(3), 12); pita.gambar(titik, tali.n + 3, kam, px, Math.max(halus(k.T / k.spek.putusN, .55, 1), n?.luka > 3 ? .9 : 0)); }
+  const px = 2 * Math.tan(kam.fov * Math.PI / 360) / (innerHeight * renderer.getPixelRatio()), n = G.net; pita.mesh.visible = G.adaBenang = ada; if (ada) { const u = g ? model.grup.position.toArray() : tampak.p; tali.langkah(dt, kl, u, panjangTampak(V.len(V.sub(u, kl)), k), angin, tinggi); const v = new V3(); for (let i = 0; i < 2; i++) { v.copy(tangan.jalur[i]); tangan.akar.localToWorld(v); titik.set([v.x, v.y, v.z], i * 3); } titik.set(tali.r.subarray(0, 3), 6); v.set(tali.r[3] - tali.r[0], tali.r[4] - tali.r[1], tali.r[5] - tali.r[2]).setLength(.09); titik.set([tali.r[0] + v.x, tali.r[1] + v.y, tali.r[2] + v.z], 9); titik.set(tali.r.subarray(3), 12); nTitik = tali.n + 3; }
   if (!n) for (const w of warga) selaras(w.m, w.f, dt, t + w.s * 3, angin.di(w.f.p), kam.position, MATAHARI);
-  else { let lawan = null; for (const [s, r] of rekan) { const q = n.m.lihat(s), ad = !!q; r.sosok.akar.visible = r.lb.visible = ad; if (!ad) { r.pita.mesh.visible = r.m.grup.visible = r.lk.visible = false; continue; } r.tampil(dt, t, q, angin, kam, px, MATAHARI); if (s === n.lawan) lawan = q; } const c = lawan && ada ? terdekat(kd.pegangan, tampak.p, rekan.get(n.lawan).tali.a, lawan.p) : null; kilat.visible = !!c && c.s > 0 && c.s < 1; if (kilat.visible) { kilat.position.set(...V.add(kd.pegangan, V.sub(tampak.p, kd.pegangan), c.s)); const d = kilat.position.distanceTo(kam.position); kilat.scale.setScalar(d * (.05 + .03 * Math.sin(t * 38) + .02 * Math.sin(t * 61))); } }
+  else { const tampil = tampilan; tampil.clear(); for (const [s, r] of rekan) { const q = n.m.lihat(s), ad = !!q; r.sosok.akar.visible = r.lb.visible = ad; if (!ad) { r.pita.mesh.visible = r.m.grup.visible = r.lk.visible = false; continue; } r.tampil(dt, t, q, angin, kam, px, MATAHARI); q.r = r; tampil.set(s, q); } if (ada) tampil.set(n.m.slot, { lawan: n.lawan, hp: n.hp, luka: n.luka, aku: true }); kaitkan(dt, t, px); }
+  batang.tampil(!!n?.adu && ada, n?.hp ?? 100, model.grup.position.toArray(), model.S, kam, n?.luka > 0); if (ada && !(n && kaitan.has(n.m.slot))) pita.gambar(titik, nTitik, kam, px, warnaRusak(n));
   D.langkah(dt, t, kam, angin); D.tubuh.position.set(G.x, h, G.z); D.tubuh.rotation.y = G.yaw;
   const l = HD.cahaya; l.target.position.set(0, -.18, -.35).applyMatrix4(kam.matrixWorld); l.position.copy(MATAHARI).multiplyScalar(2).add(l.target.position); l.intensity = D.sun.intensity * .92; kam.getWorldDirection(depan);
   suara.langkah(dt, { angin: angin.laju, hembus: angin.hembus, tegang: tg, gesek: G.net?.lawan >= 0 ? clamp(.3 + G.net.luka / 14, 0, 1) : 0, dL: kd.dL, gulung: G.aksi?.gl || G.aksi?.ulur, va: V.len(V.sub(W, k.v)), adaLayangan: !k.tanah && !(g && !g.lepas), layangan: tampak.p, kam, depan });
 }
-const titik = new Float64Array((tali.n + 3) * 3);
+/** benang tegang tampak hampir lurus, benang kendur melengkung */
+const panjangTampak = (d, k) => clamp(k.L, d * 1.0008, d * (1.002 + (1 - k.tegang) * .07));
+const titik = new Float64Array((tali.n + 3) * 3), sementara = new Float64Array((tali.n + 3 + LILIT) * 3), tampilan = new Map, kaitan = new Map; let nTitik = 0;
+const warnaRusak = q => Math.max(halus(k.T / k.spek.putusN, .55, 1), q ? clamp((100 - q.hp) / 80, 0, 1) : 0);
+/** menggambar benang pemain lain dan benang sendiri; yang sedang terkait ditekuk ke satu titik temu dan melilit */
+function kaitkan(dt, t, px) {
+  const seri = q => q.aku ? [titik, nTitik] : [q.r.x, q.r.nx], pasang = new Set; kaitan.clear(); kilat.visible = false;
+  for (const [a, q] of tampilan) { const o = tampilan.get(q.lawan); if (!o || q.putus || o.putus || pasang.has(a) || pasang.has(q.lawan) || !seri(q)[0] || !seri(o)[0]) continue; pasang.add(a).add(q.lawan); const [x, nx] = seri(q), [y, ny] = seri(o), c = dekat(x, nx, y, ny); if (c.l > 36) continue; const M = [0, 1, 2].map(i => (c.P[i] + c.Q[i]) / 2), ar = (z, m, i) => { const p = Math.max(0, Math.floor(i) - 1), u = Math.min(m - 1, p + 3); return V.norm([0, 1, 2].map(k => z[u * 3 + k] - z[p * 3 + k])); }, sumbu = V.norm(V.add(ar(x, nx, c.i), ar(y, ny, c.j))), kc = Math.min(a, q.lawan) + '-' + Math.max(a, q.lawan), f = lamaKait.get(kc)?.f ?? 0, f2 = Math.min(1, f + dt * 5); lamaKait.set(kc, { f: f2, t }); const e = f2 * f2 * (3 - 2 * f2); kaitan.set(a, [c.i, c.P, M, sumbu, 1, e]); kaitan.set(q.lawan, [c.j, c.Q, M, sumbu, -1, e]);
+    if (q.aku || o.aku) { kilat.visible = true; kilat.position.set(...M); const d = kilat.position.distanceTo(kam.position); kilat.scale.setScalar(d * (.045 + .025 * Math.sin(t * 38) + .015 * Math.sin(t * 61))); } }
+  for (const [kc, v] of lamaKait) if (v.t !== t) lamaKait.delete(kc);
+  for (const [s, q] of tampilan) { if (!q.aku && !q.r.pita.mesh.visible) continue; const h = kaitan.get(s), [x, nx] = seri(q), P = q.aku ? pita : q.r.pita, w = q.aku ? warnaRusak(q) : clamp((100 - q.hp) / 80, 0, 1); if (h) { const m = lilitkan(x, nx, ...h, sementara); P.gambar(sementara, m, kam, px, w); } else if (!q.aku) P.gambar(x, nx, kam, px, w); }
+}
+const lamaKait = new Map;
 function gambar() { // benang yang sama digambar dalam dua rentang bersambung: dari lapangan ke atas bersama dunia, bagian di tangan bersama tangan
   renderer.info.reset(); renderer.clear(); pita.rentang(3, 999); renderer.render(scene, kam); renderer.clearDepth(); const n = kam.near; kam.near = .01; kam.updateProjectionMatrix(); if (G.adaBenang) { tangan.scene.add(pita.mesh); pita.rentang(0, 3); } renderer.render(tangan.scene, kam); scene.add(pita.mesh); kam.near = n; kam.updateProjectionMatrix(); }
 const PR = [1, 1.25, 1.75][KW]; function ukur() { const w = innerWidth, h = innerHeight; kam.aspect = w / h; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PR) * G.ukuran); renderer.setSize(w, h); kam.fov = w / h < 1 ? 78 : 66; kam.updateProjectionMatrix(); }
