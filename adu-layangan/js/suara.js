@@ -1,7 +1,7 @@
 // Semua suara disintesis, jadi tidak ada berkas audio dan tidak ada ulangan yang terdengar.
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ac = () => Math.random();
 export class Suara {
-  constructor(vol) { this.vol = vol; }
+  constructor(vol, volAngin = .5) { this.vol = vol; this.volAngin = volAngin; } // volAngin .5 = takaran wajar
   mulai() {
     if (this.c) { this.c.resume(); return; } let c; try { c = this.c = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
     this.induk = c.createGain(); this.induk.gain.value = this.vol; const k = c.createDynamicsCompressor(); this.induk.connect(k).connect(c.destination);
@@ -21,7 +21,7 @@ export class Suara {
   setVol(v) { this.vol = v; if (this.c) this.induk.gain.setTargetAtTime(v, this.c.currentTime, .05); }
   /** o: angin (m/s), hembus, tegang, dL, va (laju udara di layangan), layangan [x,y,z], kam {position}, depan */
   langkah(dt, o) {
-    const c = this.c; if (!c || c.state !== 'running') return; const t = c.currentTime, s = (p, v, k = .15) => p.setTargetAtTime(v, t, k), w = clamp(o.angin / 9, 0, 1.4); s(this.angin.g.gain, .1 + w * .42 + o.hembus * .15, .4); s(this.angin.fl.frequency, 260 + w * 420, .4); s(this.siul.g.gain, Math.max(0, w - .45) * .11, .4); s(this.siul.fl.frequency, 620 + w * 500 + o.hembus * 200, .5); s(this.daun.g.gain, .012 + w * .05 + o.hembus * .03, .5);
+    const c = this.c; if (!c || c.state !== 'running') return; const t = c.currentTime, s = (p, v, k = .15) => p.setTargetAtTime(v, t, k), w = clamp(o.angin / 9, 0, 1.4), va = this.volAngin * 2; s(this.angin.g.gain, (.03 + w * .1 + o.hembus * .035) * va, .7); s(this.angin.fl.frequency, 200 + w * 230, .7); s(this.siul.g.gain, Math.max(0, w - .6) * .02 * va, .6); s(this.siul.fl.frequency, 620 + w * 500 + o.hembus * 200, .5); s(this.daun.g.gain, (.003 + w * .011 + o.hembus * .006) * va, .7);
     s(this.desis.g.gain, Math.max(clamp(Math.abs(o.dL) * .018, 0, .07) * (.4 + o.tegang), (o.gesek || 0) * .2), .05); s(this.desis.fl.frequency, 2600 + Math.abs(o.dL) * 350 - (o.gesek || 0) * 900 * (.5 + .5 * Math.sin(t * 23)), .04); const q = clamp(o.va / 14, 0, 1.6); s(this.kain.g.gain, o.adaLayangan ? .25 * q * (1 + (1 - o.tegang) * (.8 + .8 * Math.sin(t * 34))) : 0, .03); s(this.kain.fl.frequency, 170 + q * 260, .1); s(this.dG.gain, o.adaLayangan ? .05 * q * o.tegang : 0, .1); s(this.dengung.frequency, 74 + q * 58, .15); this.letak(this.pLay, ...o.layangan);
     const L = c.listener, p = o.kam.position, d = o.depan; if (L.positionX) { L.positionX.value = p.x; L.positionY.value = p.y; L.positionZ.value = p.z; L.forwardX.value = d.x; L.forwardY.value = d.y; L.forwardZ.value = d.z; L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0; } else { L.setPosition(p.x, p.y, p.z); L.setOrientation(d.x, d.y, d.z, 0, 1, 0); }
     // bunyi klik gulungan mengikuti putaran

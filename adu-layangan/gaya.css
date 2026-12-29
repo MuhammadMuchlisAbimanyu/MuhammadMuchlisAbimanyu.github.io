@@ -46,3 +46,5 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:14px;margi
 #tepi{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 110px 26px #d6301c}#tepi.kena{animation:kena .55s ease-out}@keyframes kena{0%{opacity:var(--k,.6)}100%{opacity:0}}
 .angkaR{position:absolute;font-size:26px;font-weight:800;color:#ffd257;text-shadow:0 2px 0 #1c2a24,0 0 6px #1c2a24;animation:naik 1s ease-out forwards}.angkaR.aku{color:#ff6a52}@keyframes naik{0%{transform:translateY(0) scale(1.25)}100%{transform:translateY(-52px) scale(1);opacity:0}}
 @media(prefers-reduced-motion:reduce){#tepi.kena,.angkaR{animation-duration:1s}}
+#lobi.solo :is(#bAjak,#lMode,label.baris,#bTerbangDulu,#lJumlah,#lPemain){display:none}
+#bMulai{margin-top:14px;min-height:48px}#bMulaiBot{width:100%;margin-top:18px}

@@ -1,5 +1,6 @@
 // Sambungan ruang. Kode aturan yang sama (ruang.js) berjalan di server, atau di browser tuan rumah bila server belum dipasang.
 import { Ruang, BENDERA } from './ruang.js';
+import { KawananBot } from './bot.js';
 import { V } from './fisika.js';
 import { SERVER } from './alamat.js';
 const AWAL = 'lyg3d1', PERANTARA = [['wss://broker.emqx.io:8084/mqtt'], ['wss://broker.hivemq.com:8884/mqtt'], ['wss://demo.tbmq.io:443/mqtt', 'demo']], abc = 'abcdefghjkmnpqrstuvwxyz23456789', clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, lokal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), tanya = new URLSearchParams(location.search), jeda = lokal ? +tanya.get('jeda') || 0 : 0, hilang = lokal ? +tanya.get('hilang') || 0 : 0;
@@ -18,13 +19,17 @@ export async function daftarUmum(ubah) { const D = new Map, beri = () => { const
 
 export class Mabar {
   constructor({ nama, kit, onInfo, onKabar, onTutup }) { let id; try { id = sessionStorage.getItem('l3id'); } catch { } if (!/^[a-z0-9]{12}$/.test(id || '')) { id = acakKode(12); try { sessionStorage.setItem('l3id', id); } catch { } } Object.assign(this, { id, nama, kit, onInfo, onKabar, onTutup, info: null, foto: [], ruang: null, rtt: 0, off: null, offT: null, jit: .03, nk: null, cid: Date.now() % 1e6 * 100, terlihat: performance.now(), tKirim: 0, tFoto: 0, tInfo: 0, tMasuk: 0, tUmum: 0, epoch: 0, buka: true, sudah: new Map }); }
-  async buat(o) { this.kode = acakKode(6); if (alamatServer) { this.opsi = o; return this.#mulaiSambung(); } this.ruang = new Ruang({ kode: this.kode, ...o }); this.#tuan(); await this.#mulaiSambung(); }
+  /** lawan bot: ruang yang sama, seluruhnya di perangkat ini, tanpa internet */
+  #solo(o) { this.solo = true; this.kode = 'bot'; this.ruang = new Ruang({ kode: 'bot', mode: 'adu', angin: o.angin }); this.#tuan(); this.bot = new KawananBot(this.ruang, o.bot, o.tingkat); this.ulang(); }
+  ulang() { this.ruang.pesan(this.id, { t: 'lobi' }); this.bot.langkah(.01); this.ruang.pesan(this.id, { t: 'mulai' }); }
+  jeda(v) { if (!this.solo || v === !!this.henti) return; this.henti = v; if (!v) this.offT = this.off = null; }
+  async buat(o) { if (o.solo) return this.#solo(o); this.kode = acakKode(6); if (alamatServer) { this.opsi = o; return this.#mulaiSambung(); } this.ruang = new Ruang({ kode: this.kode, ...o }); this.#tuan(); await this.#mulaiSambung(); }
   async gabung(kode) { this.kode = kode; await this.#mulaiSambung(); }
   async #mulaiSambung() { this.s = alamatServer ? new LewatServer(alamatServer) : new LewatPerantara; this.mulaiT = performance.now(); await this.s.buka(this.kode, this.id, (t, dari, d) => this.#terima(t, dari, d), () => ({ n: this.nama, ...this.kit(), buat: this.opsi })); if (!this.buka) this.s.tutup(); }
   get tuan() { return !!this.ruang; }
   #tuan() { this.ruang.masuk(this.id, { n: this.nama, ...this.kit() }); this.epoch = this.ruang.epoch; let lalu = performance.now(); const detak = () => { const n = performance.now(); this.#detak((n - lalu) / 1000, n); lalu = n; }; try { const u = URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'], { type: 'text/javascript' })); this.w = new Worker(u); URL.revokeObjectURL(u); this.w.onmessage = detak; } catch { const i = setInterval(detak, 16); this.w = { terminate: () => clearInterval(i) }; } } // pekerja latar: ruang tetap jalan walau tab tuan rumah tertutup jendela lain
   #turun() { this.w?.terminate(); this.w = null; this.ruang = null; }
-  #detak(dt, n) { const r = this.ruang; if (!r) return; r.maju(Math.min(dt, 1)); if (n - this.tFoto > 64) { this.tFoto = n; const f = r.foto(); this.s?.kirim?.('s', f); this.#fotoMasuk(f, n); } if (r.kotor || n - this.tInfo > 1000) { this.tInfo = n; const i = JSON.parse(JSON.stringify(r.info())); this.s?.kirim?.('m', i); this.#infoMasuk(i, this.id); } if (r.umum && r.fase === 'lobi' && n - this.tUmum > 3000 && this.s?.c) { this.tUmum = n; this.s.c.kirim(`${AWAL}-umum/${this.kode}`, { k: this.kode, n: r.p.get(r.pemilik)?.nama, p: r.p.size, m: r.mode }); } }
+  #detak(dt, n) { const r = this.ruang; if (!r || this.henti) return; this.bot?.langkah(Math.min(dt, 1)); r.maju(Math.min(dt, 1)); if (n - this.tFoto > 64) { this.tFoto = n; const f = r.foto(); this.s?.kirim?.('s', f); this.#fotoMasuk(f, n); } if (r.kotor || n - this.tInfo > 1000) { this.tInfo = n; const i = JSON.parse(JSON.stringify(r.info())); this.s?.kirim?.('m', i); this.#infoMasuk(i, this.id); } if (r.umum && r.fase === 'lobi' && n - this.tUmum > 3000 && this.s?.c) { this.tUmum = n; this.s.c.kirim(`${AWAL}-umum/${this.kode}`, { k: this.kode, n: r.p.get(r.pemilik)?.nama, p: r.p.size, m: r.mode }); } }
   #terima(t, dari, d) {
     if (!this.buka || !sah(d)) return; const n = performance.now();
     if (t.startsWith('i/')) { if (this.ruang && t.slice(2) === dari) { if (d.c) { const L = this.sudah.get(dari) || []; if (L.includes(d.c)) return; L.push(d.c); if (L.length > 24) L.shift(); this.sudah.set(dari, L); } const h = this.ruang.pesan(dari, d); if (h === 'penuh') this.s.kirim('x/' + dari, { a: 'penuh' }); } return; }

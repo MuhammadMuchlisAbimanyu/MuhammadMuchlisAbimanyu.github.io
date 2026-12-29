@@ -5,7 +5,7 @@ Simulasi bermain layangan dari mata sendiri, di browser. Three.js (WebGL 2), tan
 - Menjalankan di komputer: `npx http-server .` lalu buka alamat yang muncul.
 - **Sebelum memasang, selalu jalankan `python3 alat/versi.py`.** Tanpa itu browser bisa mencampur halaman baru dengan berkas lama.
 - Memasang: salin folder ini ke hosting statis (GitHub Pages, Netlify, Vercel). Tidak ada kunci, server, atau basis data.
-- Uji: `node uji/fisika.mjs`, `node uji/ruang.mjs`, `node uji/main.cjs`, `node uji/mabar.cjs`, `node uji/getar.cjs`, `node uji/tangan.cjs` (empat terakhir perlu Playwright dan Chrome). `uji/sambung.html` menguji perantara internet asli tanpa grafis.
+- Uji: `node uji/fisika.mjs`, `node uji/ruang.mjs`, `node uji/bot.mjs`, `node uji/main.cjs`, `node uji/mabar.cjs`, `node uji/getar.cjs`, `node uji/tangan.cjs`, `node uji/solo.cjs` (lima terakhir perlu Playwright dan Chrome). `uji/sambung.html` menguji perantara internet asli tanpa grafis.
 
 ## Server (opsional, dianjurkan bila pemain sudah ramai)
 
@@ -22,6 +22,7 @@ Tanpa server, ruang dijalankan browser pembuat ruang lewat perantara MQTT umum. 
 | `js/tangan.js`, `gulungan.js`, `layangan.js` | Tangan bertulang, gulungan, model layangan |
 | `js/kendali.js` | Tangan ke benang ke layangan, langkah tetap; dipakai main sendiri, prediksi, dan ruang |
 | `js/ruang.js`, `medan.js` | Ruang bermain: satu-satunya penentu letak layangan, gesekan, dan pemenang (Node dan browser) |
+| `js/bot.js` | Lawan komputer: memilih sasaran, memburu, dan menggesek benang |
 | `js/jaringan.js`, `alamat.js`, `server/` | Sambungan, penghalusan, sambung ulang, ganti tuan rumah, server Node |
 | `js/pemain.js`, `pita.js` | Badan pemain lain, benang |
 | `js/main.js`, `ui.js`, `suara.js` | Putaran game, menu dan masukan, suara sintesis |

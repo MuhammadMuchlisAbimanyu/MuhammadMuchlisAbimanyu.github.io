@@ -5,11 +5,14 @@
 
 **Selesai:** dunia, tangan, 5 layangan, 4 gulungan, suara, menu; perbaikan benang ganda dan getaran tangan; mabar (Adu benang, Turnamen, Terbang bebas), ruang privat dan umum, siap, mulai, sambung ulang, ganti tuan rumah, server Node. Peta berkas di `README.md`.
 
+**Lawan bot (29 Desember 21.44):** tombol Lawan bot di menu, 1 sampai 5 bot, tiga tingkat. `Mabar.buat({solo})` memakai `Ruang` yang sama di perangkat sendiri tanpa internet; `js/bot.js` hanya mengirim masukan seperti pemain. Pemilik meminta bot **aktif, tidak pasif**: selalu ada satu bot yang memburu manusia, dan `uji/bot.mjs` menolak bot yang tidak menyerang pemain diam. Benang bersilangan hanya bila arah DAN tingginya sama, jadi keduanya dikejar. Jeda menghentikan pertandingan bot (`Mabar.jeda`).
+**Suara angin** terlalu ribut menurut pemilik: diturunkan 13 dB, ada bilah Suara angin di Jeda (`volAngin`, .5 = wajar).
+
 **Penyebab bug yang diperbaiki**
 - Benang ganda: ada dua objek (tabung 1,2 m di adegan tangan dan pita utama) dengan arah sedikit berbeda. Kini satu geometri `Pita`, digambar dalam dua rentang bersambung. Jangan menambah garis benang lain.
 - Tangan bergetar: getaran sinus buatan yang membesar menurut tegangan. Kini pegas teredam kritis. `uji/getar.cjs`: kanan 2,73 mm menjadi 0,02 mm per bingkai.
 
-- Tangan (29 Desember 21.01, branch `tangan-halus`; aturan lengkap `PROMPT-TANGAN.md`): gulungan dulu berputar dari setiap perubahan panjang benang, jadi ikut berputar saat menarik (36 radian per 5 detik). Kini hanya saat engkol dipegang atau benang keluar; hasil tarikan menjadi `sisa` yang melengkung (tampilan saja). Tangan dan lengan satu kulit, dibuat `alat/tangan.py` dari model asli (`git show 9f095f9:adu-layangan/aset/tangan.glb`); tulang ke-26 `lengan`.
+- Tangan (29 Desember 21.01; aturan lengkap `PROMPT-TANGAN.md`): gulungan dulu berputar dari setiap perubahan panjang benang, jadi ikut berputar saat menarik (36 radian per 5 detik). Kini hanya saat engkol dipegang atau benang keluar; hasil tarikan menjadi `sisa` yang melengkung (tampilan saja). Tangan dan lengan satu kulit, dibuat `alat/tangan.py` dari model asli (`git show 9f095f9:adu-layangan/aset/tangan.glb`); tulang ke-26 `lengan`.
 
 **Keputusan**
 - Jalur benang di tangan 4 titik: gulungan, bibir piringan, lengkung sisa, jepitan jari. `Pita.gambar(..., sudut)` membuat benang patah di jepitan; tanpa itu lengkungnya melewati jari dan tampak bercabang.
@@ -26,4 +29,4 @@
 
 **Belum:** diuji di HP dan GPU sungguhan; layangan tersangkut pohon; ranked.
 
-**Berikutnya:** pemilik menyetujui penggabungan `tangan-halus` ke `main` (langsung tayang); bila ramai, pasang server.
+**Berikutnya:** menunggu masukan pemilik; bila ramai, pasang server.
