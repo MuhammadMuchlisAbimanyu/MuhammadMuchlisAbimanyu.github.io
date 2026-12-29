@@ -6,17 +6,32 @@
 <link rel="stylesheet" href="gaya.css"><link rel="modulepreload" href="pustaka/three.min.js"></head><body>
 <div id="panggung"></div>
 <div id="muat" role="status"><div><h1>Layangan Kampung</h1><p id="muatTeks">Memuat</p><div class="bilah"><i id="muatIsi"></i></div></div></div>
-<main id="mulai" hidden><div class="judul"><h1>Layangan<br>Kampung</h1><p>Berdiri di lapangan, pegang gulungan, dan rasakan tarikan anginnya.</p><button class="utama" id="bMulai">Mulai bermain</button><p class="kecil pc">Tetikus dan papan ketik. Pakai pelantang agar angin terdengar arahnya.</p><p class="kecil hp">Paling nyaman dengan HP mendatar.</p></div></main>
+<main id="mulai" hidden><div class="judul"><h1>Layangan<br>Kampung</h1><p>Berdiri di lapangan, pegang gulungan, dan rasakan tarikan anginnya.</p><div class="dua"><button class="utama" id="bMulai">Main sendiri</button><button class="utama daun" id="bBareng">Main bareng</button></div><p class="kecil pc">Tetikus dan papan ketik. Pakai pelantang agar angin terdengar arahnya.</p><p class="kecil hp">Paling nyaman dengan HP mendatar.</p></div></main>
 <div id="hud" hidden>
  <section id="info" aria-label="Keadaan layangan"><div class="atas"><b id="hNama"></b><span id="hStatus"></span></div>
   <div class="angka"><div class="kompas"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><g id="jarum"><path d="M20 6 26 25 20 21 14 25Z"/></g></svg><p><b id="hAngin"></b> m/dtk<span>Angin</span></p></div><p><b id="hBenang"></b> m<span>Benang</span></p><p><b id="hTinggi"></b> m<span>Tinggi</span></p></div>
   <div class="tegang"><span>Tegangan</span><div class="bilah"><i id="hTegang"></i></div></div></section>
- <div id="kanan"><button id="bTas">Tas<kbd>Q</kbd></button><button id="bJeda">Jeda<kbd>Esc</kbd></button></div>
+ <div id="kanan"><button id="bRuang" hidden>Ruang<kbd>R</kbd></button><button id="bTas">Tas<kbd>Q</kbd></button><button id="bJeda">Jeda<kbd>Esc</kbd></button></div>
  <div id="ajar" hidden><span id="ajarN"></span><p id="ajarT"></p><div class="bilah"><i id="ajarB"></i></div></div>
+ <ul id="skor" hidden aria-label="Skor"></ul><div id="atasT" hidden></div><div id="adu" hidden><b id="aduT"></b><div class="tegang"><span>Benang Anda</span><div class="bilah"><i id="aduHp"></i></div></div><div class="tegang" id="aduL"><span>Benang lawan</span><div class="bilah"><i id="aduLi"></i></div></div></div>
  <p id="pesan" aria-live="polite"></p><button id="bTerbang" class="utama" hidden>Terbangkan<kbd>F</kbd></button>
  <div id="panah" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M15 3 26 24 15 19 4 24Z"/></svg></div>
  <div id="kendali"><div id="tuas" role="application" aria-label="Tuas tangan"><i id="knop"></i><span id="tuasNama">Tangan</span></div><button id="bJalan" aria-pressed="false">Jalan</button><div class="tekan"><button data-t="zoom">Dekat</button><button data-t="gulung">Gulung</button><button data-t="ulur" class="besar">Ulur</button><button data-t="tarik" class="besar">Tarik</button></div></div>
 </div>
+<div id="bareng" class="lapis" hidden role="dialog" aria-label="Main bareng"><div class="panel"><header><h2>Main bareng</h2><button class="polos" id="bBatal">Kembali</button></header>
+ <label class="isian"><span>Nama Anda</span><input id="bNama" maxlength="12" autocomplete="off" placeholder="Misalnya Raka"></label>
+ <div class="isian"><span>Punya kode ruang?</span><div class="gab"><input id="bKode" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Kode ruang" placeholder="Kode ruang"><button id="bGabung" class="kedua">Gabung</button></div></div>
+ <h3>Buat ruang baru</h3><div class="pil penuh" id="bMode"><button value="adu" aria-pressed="true">Adu benang</button><button value="turnamen">Turnamen</button><button value="bebas">Terbang bebas</button></div>
+ <label class="baris"><span>Tampilkan di daftar ruang umum</span><input type="checkbox" id="bUmum"></label><button class="utama" id="bBuat">Buat ruang</button><p id="bGalat" role="alert"></p><p class="sabar">Menyambung...</p>
+ <h3>Ruang umum</h3><div id="daftar"></div></div></div>
+<div id="lobi" class="lapis" hidden role="dialog" aria-label="Ruang"><div class="panel"><header><h2>Ruang <span id="lKode"></span></h2><button class="kedua" id="bAjak">Ajak teman</button></header>
+ <section id="hasilR" hidden><h3 id="hasilJ"></h3><ul id="hasilL"></ul></section>
+ <p id="lJumlah"></p><ul id="lPemain"></ul>
+ <div id="siapan"><div class="pil penuh" id="lMode"><button value="adu">Adu benang</button><button value="turnamen">Turnamen</button><button value="bebas">Terbang bebas</button></div>
+ <div class="baris"><span>Angin</span><div class="pil" id="lAngin"><button value="lemah">Pelan</button><button value="sedang">Sedang</button><button value="kencang">Kencang</button></div></div>
+ <label class="baris"><span>Tampil di ruang umum</span><input type="checkbox" id="lUmum"></label>
+ <div class="dua"><button class="kedua" id="bLayangan">Pilih layangan</button><button class="utama" id="bSiap">Saya siap</button></div><p id="lAlasan"></p></div>
+ <div class="dua kaki"><button class="polos" id="bTerbangDulu">Ke lapangan</button><button class="polos" id="bKeluar">Keluar ruang</button></div></div></div>
 <div id="tas" class="lapis" hidden role="dialog" aria-label="Tas"><div class="panel lebar"><header><h2>Tas</h2><button id="bTutup" class="polos">Tutup</button></header><h3>Layangan</h3><div class="kisi" id="kLayangan"></div><h3>Gulungan benang</h3><div class="kisi" id="kGulungan"></div></div></div>
 <div id="jeda" class="lapis" hidden role="dialog" aria-label="Jeda"><div class="panel"><header><h2>Jeda</h2></header>
  <div class="baris"><span>Angin</span><div class="pil" id="aAngin"><button value="lemah">Pelan</button><button value="sedang">Sedang</button><button value="kencang">Kencang</button></div></div>
@@ -24,5 +39,5 @@
  <label class="baris"><span>Suara</span><input type="range" id="aVol" min="0" max="100"></label><label class="baris"><span>Kepekaan</span><input type="range" id="aSen" min="30" max="250"></label>
  <label class="baris"><span>Bantu mata mengikuti layangan</span><input type="checkbox" id="aBantu"></label><label class="baris"><span>Balik arah atas dan bawah</span><input type="checkbox" id="aBalik"></label>
  <dl class="pc"><dt>Tetikus</dt><dd>gerakkan tangan</dd><dt>Klik kiri / kanan</dt><dd>tarik / ulur</dd><dt>E, roda</dt><dd>gulung, atur kecepatan</dd><dt>Spasi, Z</dt><dd>lihat bebas, lihat dekat</dd><dt>W A S D</dt><dd>berjalan</dd><dt>1 sampai 5, G, F</dt><dd>layangan, gulungan, terbangkan ulang</dd></dl>
- <button class="utama" id="bLanjut">Lanjutkan</button><button class="polos" id="bAjar">Ulangi latihan</button></div></div>
+ <button class="utama" id="bLanjut">Lanjutkan</button><button class="polos" id="bKeluarR" hidden>Keluar dari ruang</button><button class="polos" id="bAjar">Ulangi latihan</button></div></div>
 <script type="module" src="js/main.js"></script></body></html>

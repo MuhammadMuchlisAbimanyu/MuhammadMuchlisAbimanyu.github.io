@@ -1,13 +1,9 @@
-import { T, clamp, lerp, halus, derau2, acak, matriks, ANGIN_U } from './bantu.js';
+import { T, clamp, lerp, halus, derau2, acak, matriks, ANGIN_U, tinggi, sawahDi, JALAN, SETAPAK } from './bantu.js';
+export { tinggi };
 import { tanam, rumput, padi } from './tumbuhan.js';
 import { Bangunan, kabel } from './kampung.js';
-const UK = 640, JALAN = z => -58 + Math.sin(z * .018) * 9, SETAPAK = x => -6 + Math.sin(x * .07) * 5 + 4, D2R = Math.PI / 180;
+const UK = 640;
 export const MATAHARI = new T.Vector3(-.42, .72, .5).normalize();
-const sawahDi = (x, z) => halus(x, 46, 50) * (1 - halus(x, 176, 182)) * halus(z, -152, -146) * (1 - halus(z, 60, 66));
-export function tinggi(x, z) { // tanah bergelombang halus; rata di jalan dan sawah
-  const d = Math.hypot(x, z + 20), g = (derau2(x * .045, z * .045) - .5) * .9 + (derau2(x * .13 + 9, z * .13) - .5) * .22, bukit = Math.pow(halus(d, 170, 320), 1.4) * (6 + derau2(x * .012, z * .012) * 22);
-  const rt = Math.max(1 - halus(Math.abs(x - JALAN(z)), 3, 8), sawahDi(x, z)); return lerp(g, -.05, rt) + bukit * (1 - rt * .9);
-}
 const VS = 'varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.99999; }';
 const FS = `varying vec3 vD; uniform vec3 uM; uniform float uT,uBeku;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}

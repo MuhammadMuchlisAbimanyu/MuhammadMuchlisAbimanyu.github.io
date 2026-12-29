@@ -1,21 +1,23 @@
 # Layangan Kampung 3D: catatan lanjutan
 
-**Tujuan:** simulasi layangan 3D orang pertama yang langsung dimainkan lewat link. Diminta pemilik 29 Desember 2026 lewat prompt panjang (dunia kampung Indonesia, dua tangan bertulang, benang dan angin berfisika, 5 layangan, 4 gulungan, suara, menu, HP dan laptop).
-**Alamat:** https://muhammadmuchlisabimanyu.github.io/adu-layangan/. Atas permintaan pemilik (29 Desember 2026), game ini menggantikan game 2D multipemain "Adu Layangan" di alamat yang sama. Game lama ada di riwayat git, commit `72b0c51`, folder `adu-layangan`.
+**Tujuan:** simulasi layangan 3D orang pertama yang langsung dimainkan lewat link, lalu mabar 2 sampai 8 pemain dengan adu benang. Diminta pemilik 29 Desember 2026 lewat dua prompt panjang.
+**Alamat:** https://muhammadmuchlisabimanyu.github.io/adu-layangan/. Menggantikan game 2D lama (ada di riwayat git, commit `72b0c51`).
 
-**Selesai:** semua fase prompt. Peta berkas di `README.md`.
+**Selesai:** dunia, tangan, 5 layangan, 4 gulungan, suara, menu; perbaikan benang ganda dan getaran tangan; mabar (Adu benang, Turnamen, Terbang bebas), ruang privat dan umum, siap, mulai, sambung ulang, ganti tuan rumah, server Node. Peta berkas di `README.md`.
+
+**Penyebab bug yang diperbaiki**
+- Benang ganda: ada dua objek (tabung 1,2 m di adegan tangan dan pita utama) dengan arah sedikit berbeda. Kini satu geometri `Pita`, digambar dalam dua rentang bersambung. Jangan menambah garis benang lain.
+- Tangan bergetar: getaran sinus buatan yang membesar menurut tegangan. Kini pegas teredam kritis. `uji/getar.cjs`: kanan 2,73 mm menjadi 0,02 mm per bingkai.
 
 **Keputusan**
-- Fisika sendiri (bukan mesin umum): layangan bidang datar bertali kama, benang hanya bisa menarik. Ulur terus-menerus membuatnya turun, seperti aslinya.
-- Tetikus menggerakkan tangan dan sedikit kamera; Spasi untuk melihat bebas. "Bantu mata" menggeser pandangan pelan, bisa dimatikan.
-- Tangan digambar di adegan terpisah dengan bayangan sendiri supaya tidak menembus benda.
-- Hanya tangan yang GLB. Dunia, layangan, dan gulungan dibuat kode, tekstur dari `alat/tekstur.py`, supaya unduhan kecil dan bebas lisensi.
-- Tanpa ambient occlusion layar penuh, karena berat. Resolusi turun sendiri bila di bawah sekitar 42 FPS.
+- Fisika sendiri, langkah tetap 1/120 detik, gambar dihaluskan di antara dua langkah. `Kendali` satu-satunya jalur masukan ke layangan.
+- `Ruang` menentukan semuanya; klien hanya mengirim masukan 20 kali per detik. Klien meramal layangannya sendiri lalu melunasi selisih pelan. Angin fungsi murni dari waktu ruang.
+- Benang: gerak benang dikali tegangan dan sudut silang memotong; benang yang ikut bergerak lebih tahan. Semua kursi mulai pada z sama, karena selisih 1 m memberi keuntungan 63 banding 37.
+- Tanpa server, ruang berjalan di browser pembuat ruang (perantara MQTT umum). Server siap di `server/`, belum dipasang.
+- Ranked belum dibuat: perlu server, akun, dan basis data. Tombolnya sengaja tidak ada.
 
-**Jebakan:** `absarc` dengan sudut lebih dari 2 pi menghasilkan busur kosong. `alphaToCoverage` merusak daun jauh.
+**Jebakan:** `absarc` lebih dari 2 pi menghasilkan busur kosong. `alphaToCoverage` merusak daun jauh. Kunci objek seperti `__proto__` lolos bila memakai `TABEL[x]`, pakai `Object.hasOwn`.
 
-**Mengetes:** `node uji/fisika.mjs`, `node uji/main.cjs` (sekitar 7 menit tanpa GPU).
+**Belum:** diuji di HP dan GPU sungguhan; layangan tersangkut pohon; ranked.
 
-**Belum:** diuji di HP dan GPU sungguhan, jadi FPS sebenarnya belum diketahui. Layangan belum tersangkut di pohon atau kabel. Belum ada pemain lain (multipemain).
-
-**Berikutnya:** menunggu masukan pemilik sesudah dimainkan.
+**Berikutnya:** menunggu masukan pemilik; bila ramai, pasang server.

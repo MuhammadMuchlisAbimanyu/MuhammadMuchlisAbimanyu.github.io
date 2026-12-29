@@ -42,35 +42,38 @@ class Tangan {
 export class SepasangTangan {
   constructor(tex) {
     this.scene = new T.Scene(); this.akar = new T.Group(); this.scene.add(this.akar); const k = kemejaTex(); this.kiri = new Tangan(tex.tangan.scene, tex, true, k); this.kanan = new Tangan(tex.tangan.scene, tex, false, k); this.akar.add(this.kiri.grup, this.kanan.grup); this.tex = tex;
-    this.h = new T.Vector2(); this.fase = 0; this.w = { tarik: 0, ulur: 0, gulung: 0, lihat: 0 }; this.putaran = 0; this.engkol = 0; this.t = 0; this.turun = 1; this.pegang = 0; this.lempar = 0; this.getar = 0; this.cubit = new V3(); this.pangkal = new V3(); this.gantiGulungan('kaleng');
-    this.benang = new T.Mesh(new T.BufferGeometry(), new T.MeshStandardMaterial({ color: 0xf5efdf, roughness: .7 })); this.benang.frustumCulled = false; this.benang.castShadow = true; this.akar.add(this.benang); this.tempat = new T.Group(); this.akar.add(this.tempat);
+    this.h = new T.Vector2(); this.fase = 0; this.w = { tarik: 0, ulur: 0, gulung: 0, lihat: 0 }; this.putaran = 0; this.engkol = 0; this.t = 0; this.turun = 1; this.pegang = 0; this.lempar = 0; this.pegas = new V3(); this.vPegas = new V3(); this.keadaan = 'memegang'; this.tKeadaan = 0; this.kencang = false; this.cubit = new V3(); this.pangkal = new V3(); this.gantiGulungan('kaleng');
     this.posKi = new V3(-.17, -.215, -.33); this.posKa = new V3(.15, -.17, -.33); this.kiri.grup.position.copy(this.posKi); this.kanan.grup.position.copy(this.posKa);
   }
   gantiGulungan(j) { if (this.g) this.akar.remove(this.g.grup); this.g = buatGulungan(j, this.tex); this.akar.add(this.g.grup); this.g.isi(.8); }
   /** k: {hx,hy,tarik,ulur,gulung (0..1), dL, tegang 0..1, beban, hembus, jalan, isi, arahBenang(V3 ruang kamera), adaBenang, pitch} */
   langkah(dt, k) {
     const w = this.w, t = this.t += dt; for (const a of ['tarik', 'ulur', 'gulung']) w[a] = redam(w[a], k[a], 11, dt); this.h.x = redam(this.h.x, k.hx, 14, dt); this.h.y = redam(this.h.y, k.hy, 14, dt);
-    this.fase = k.tarik > .05 ? (this.fase + dt * k.lajuTarik) % 1 : redam(this.fase, this.fase > .5 ? 1 : 0, 5, dt) % 1; const f = this.fase;
+    const f = this.fase = k.fase; // ayunan tarik datang dari fisika, bukan dihitung sendiri
     // satu ayunan tarik: jangkau ke depan, tarik ke badan, buka jari, kembali
-    const maju = f < .6 ? 1 - halus(f, 0, .6) : halus(f, .66, 1), lepas = f > .58 && f < .97 ? 1 : 0; this.menarik = k.tarik > .05 && f < .6 ? Math.sin(f / .6 * Math.PI) : 0;
-    this.engkol += (k.gulung > .05 ? k.dL * -1 : 0) / Math.max(.02, this.g.r) * dt * .35; this.putaran += -k.dL / Math.max(.02, this.g.r) * dt * .35;
-    this.getar = redam(this.getar, k.tegang * .0011 + k.beban * .004 + k.hembus * .0012, 8, dt); const gt = (a, s) => (Math.sin(t * 31 * s + a) + Math.sin(t * 47 * s + a * 2)) * this.getar, nf = Math.sin(t * 1.5) * .0035, lj = Math.sin(k.langkahKaki * Math.PI) * .008 * k.jalan;
-    const hx = this.h.x, hy = this.h.y, tr = k.tegang * .018, bawah = -this.turun * .42 - clamp(k.pitch, -.6, 1) * .02;
+    const maju = f < .6 ? 1 - halus(f, 0, .6) : halus(f, .66, 1), lepas = f > .58 && f < .97 ? 1 : 0;
+    this.putaran += -k.dL / Math.max(.02, this.g.r) * dt * .35;
+    // satu keadaan yang jelas, dengan jeda minimum supaya tidak bolak-balik
+    this.tKeadaan += dt; const mau = this.pegang > .5 ? 'mengganti' : k.gulung ? 'menggulung' : k.ulur ? 'mengulur' : k.tarik ? 'menarik' : Math.abs(k.hx) > .3 ? 'mengatur' : k.hembus > .35 && k.tegang > .5 ? 'menahan' : k.tegang > .2 ? 'memegang' : 'santai'; if (mau !== this.keadaan && this.tKeadaan > .12) { this.keadaan = mau; this.tKeadaan = 0; }
+    this.kencang = this.kencang ? k.tegang > .4 : k.tegang > .7;
+    // tarikan benang diteruskan ke tangan lewat pegas teredam kritis: ikut ditarik saat beban naik, lalu diam
+    const gaya = k.beban * .055 + k.tegang * .006, w0 = 9, l0 = dt; for (const c of ['x', 'y', 'z']) { const t0 = k.arahBenang[c] * gaya, e = this.pegas[c] - t0, tmp = (this.vPegas[c] + w0 * e) * l0, ex = Math.exp(-w0 * l0); this.vPegas[c] = (this.vPegas[c] - w0 * tmp) * ex; this.pegas[c] = t0 + (e + tmp) * ex; }
+    const nf = Math.sin(t * 1.5) * .0025, lj = Math.sin(k.langkahKaki * Math.PI) * .008 * k.jalan;
+    const hx = this.h.x, hy = this.h.y, bawah = -this.turun * .42 - clamp(k.pitch, -.6, 1) * .02;
     // kiri memegang gagang gulungan
-    const ki = this.kiri.grup, pk = new V3(-.205 + hx * .05, -.172 + hy * .035 + nf + lj + bawah, -.36 - tr * .4 + w.gulung * .012); ki.position.lerp(pk, 1 - Math.exp(-18 * dt)); ki.position.x += gt(1, .7) * .5; ki.quaternion.slerp(new Q().setFromEuler(new E(.34 - w.ulur * .1 + hy * .1, -.42 + hx * .12, .2 - hx * .1, 'YXZ')), 1 - Math.exp(-14 * dt));
+    const ki = this.kiri.grup, pk = new V3(-.205 + hx * .05, -.172 + hy * .035 + nf + lj + bawah, -.36 + w.gulung * .012).addScaledVector(this.pegas, .4); ki.position.lerp(pk, 1 - Math.exp(-18 * dt)); ki.quaternion.slerp(new Q().setFromEuler(new E(.34 - w.ulur * .1 + hy * .1, -.42 + hx * .12, .2 - hx * .1, 'YXZ')), 1 - Math.exp(-14 * dt));
     this.kiri.menuju('genggam', dt, 12, k.tegang); this.kiri.arahLengan();
     const gag = new V3(.004, -.0415, -.088).applyQuaternion(ki.quaternion).add(ki.position); const G = this.g.grup; G.quaternion.copy(ki.quaternion).multiply(new Q().setFromEuler(new E(0, .06, .0))); G.position.copy(new V3(this.g.jenis === 'modern' ? .125 : .122, 0, 0).applyQuaternion(G.quaternion)).add(gag); this.g.putar.rotation.x = this.putaran; this.g.isi(k.isi); G.updateMatrix();
     // kanan: cubit benang, menarik, mengulur, atau mengengkol
-    const dasar = new V3(.135 + hx * .115, -.105 + hy * .085 + nf * 1.2 + lj * .8 + bawah, -.36 - tr); const tarik = new V3(-.012, -.045, .085).multiplyScalar(1 - maju).add(new V3(-.02, .035, -.075).multiplyScalar(maju)); dasar.addScaledVector(tarik, w.tarik); dasar.add(new V3(-.015, .03 + Math.sin(t * 13) * .003, -.055).multiplyScalar(w.ulur));
+    const dasar = new V3(.135 + hx * .115, -.105 + hy * .085 + nf * 1.2 + lj * .8 + bawah, -.36).add(this.pegas); const tarik = new V3(-.012, -.045, .085).multiplyScalar(1 - maju).add(new V3(-.02, .035, -.075).multiplyScalar(maju)); dasar.addScaledVector(tarik, w.tarik); dasar.add(new V3(-.015, .03 , -.055).multiplyScalar(w.ulur));
     const sudut = this.putaran, er = this.g.engkolR, pasak = new V3(this.g.jenis === 'modern' ? .092 : .074, Math.cos(sudut) * er, Math.sin(sudut) * er).applyQuaternion(G.quaternion).add(G.position), qE = new Q().setFromEuler(new E(.18, .75, .15, 'YXZ')), tE = pasak.clone().sub(new V3(-.026, -.04, -.098).applyQuaternion(qE)); dasar.lerp(tE, w.gulung);
-    if (this.pegang > .01) dasar.lerp(new V3(.2, -.1 + this.lempar * .12, -.36 - this.lempar * .16), this.pegang * (1 - this.turun)); const ka = this.kanan.grup; ka.position.lerp(dasar, 1 - Math.exp(-(17 + w.gulung * 40) * dt)); ka.position.x += gt(0, 1); ka.position.y += gt(2, 1);
+    if (this.pegang > .01) dasar.lerp(new V3(.2, -.1 + this.lempar * .12, -.36 - this.lempar * .16), this.pegang * (1 - this.turun)); const ka = this.kanan.grup; ka.position.lerp(dasar, 1 - Math.exp(-(17 + w.gulung * 40) * dt));
     const qK = new Q().setFromEuler(new E(.42 + hy * .28 - w.tarik * (1 - maju) * .5 - this.lempar * .5, .5 - hx * .3, .62 - hx * .28 + w.tarik * .1, 'YXZ')).slerp(qE, w.gulung); ka.quaternion.slerp(qK, 1 - Math.exp(-15 * dt));
-    this.kanan.menuju(w.gulung > .5 ? 'engkol' : k.ulur > .3 || (k.tarik > .3 && lepas) ? 'longgar' : k.tegang > .55 || k.tarik > .3 ? 'cubitKuat' : 'cubit', dt, lepas ? 20 : 13, k.tegang); this.kanan.arahLengan(); this.akar.updateMatrixWorld(true);
+    this.kanan.menuju(w.gulung > .5 ? 'engkol' : k.ulur > .3 || (k.tarik > .3 && lepas) ? 'longgar' : this.kencang || k.tarik > .3 ? 'cubitKuat' : 'cubit', dt, lepas ? 20 : 13, k.tegang); this.kanan.arahLengan(); this.akar.updateMatrixWorld(true);
     // titik cubit = rata-rata ujung jempol dan telunjuk
     const u = i => { const L = this.kanan.s[i]; return L[L.length - 1].o.getWorldPosition(new V3()); }; const a = u(0), b = u(1); this.cubit.copy(a).lerp(b, .5); const kv = this.akar.worldToLocal(this.cubit.clone());
-    // benang dari gulungan ke cubitan, lalu keluar ke arah layangan
-    const r = this.g.r, kel = new V3(.0, r, -.004).applyQuaternion(G.quaternion).add(G.position), titik = [kel, kel.clone().lerp(kv, .5).add(new V3(0, -.012 * (1 - k.tegang * .7) - .012 * w.ulur, 0)), kv, kv.clone().addScaledVector(k.arahBenang, .25), kv.clone().addScaledVector(k.arahBenang, 1.2)]; if (w.gulung > .5) { titik.length = 1; for (const q of [.1, .4, 1.2]) titik.push(kel.clone().addScaledVector(k.arahBenang, q)); this.keluar = kel; } else this.keluar = kv;
-    this.benang.visible = k.adaBenang; this.benang.geometry.dispose(); this.benang.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(titik, false, 'chordal'), 36, .00075, 5);
-    this.tempat.position.copy(kv);
+    // jalur benang di tangan: gulungan -> jari. Dipakai main.js sebagai pangkal SATU benang yang sama sampai layangan
+    const kel = new V3(0, this.g.r, -.004).applyQuaternion(G.quaternion).add(G.position); this.gg = redam(this.gg ?? 0, k.gulung ? 1 : 0, 11, dt); const jari = kv.clone().lerp(kel, this.gg);
+    this.jalur = [kel, kel.clone().lerp(jari, .5).add(new V3(0, -.012 * (1 - this.gg) * (1 + w.ulur - k.tegang * .7), 0)), jari]; this.keluar = jari;
   }
 }
