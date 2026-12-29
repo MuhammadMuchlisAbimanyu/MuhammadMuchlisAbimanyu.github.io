@@ -13,23 +13,23 @@ function kartu(w, h, sudut, ruas = 1, lengkung = 0, lipat = 0) {
   return g;
 }
 function normalPusat(g, c, atas = .35) { const p = g.attributes.position, n = g.attributes.normal, v = new V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).sub(c).normalize(); v.y += atas; v.normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
-function pohonRindang(seed, tinggi = 9, kartuN = 190) {
+function pohonRindang(seed, tinggi = 9, kartuN = 190, jauh = false) {
   const r = acak(seed), batang = [], ujung = [];
   const cabang = (a, arah, pj, j, d) => {
-    const m = a.clone().addScaledVector(arah, pj * .5).add(new V3((r() - .5) * pj * .18, 0, (r() - .5) * pj * .18)), b = a.clone().addScaledVector(arah, pj); batang.push(pipa([a.toArray(), m.toArray(), b.toArray()], j, j * .62, d ? 5 : 9, d ? 4 : 7));
+    const m = a.clone().addScaledVector(arah, pj * .5).add(new V3((r() - .5) * pj * .18, 0, (r() - .5) * pj * .18)), b = a.clone().addScaledVector(arah, pj); batang.push(pipa([a.toArray(), m.toArray(), b.toArray()], j, j * .62, jauh ? 4 : d ? 5 : 9, jauh ? 1 : d ? 4 : 7));
     if (d >= 2) { ujung.push(b); return; } const n = d ? 3 : 5; for (let i = 0; i < n; i++) { const t = i / n * 6.283 + r(), s = .55 + r() * .5; cabang(b.clone().lerp(m, r() * .35), new V3(Math.cos(t) * s, .55 + r() * .5, Math.sin(t) * s).normalize(), pj * (.62 + r() * .2), j * .55, d + 1); }
   };
   cabang(new V3(0, -.2, 0), new V3((r() - .5) * .12, 1, (r() - .5) * .12).normalize(), tinggi * .34, tinggi * .034, 0);
   const c = ujung.reduce((a, b) => a.add(b), new V3()).divideScalar(ujung.length); c.y -= tinggi * .06; const daun = [];
-  for (let i = 0; i < kartuN; i++) { const u = ujung[Math.floor(r() * ujung.length)], s = tinggi * (.24 + r() * .15), g = kartu(s, s, 0); g.translate(0, -s / 2, 0); g.applyMatrix4(matriks(u.x + (r() - .5) * tinggi * .36, u.y + (r() - .45) * tinggi * .26, u.z + (r() - .5) * tinggi * .36, (r() - .5) * 1.6, r() * 6.28, r() * 6.28)); daun.push(g); }
+  for (let i = 0; i < kartuN; i++) { const u = ujung[Math.floor(r() * ujung.length)], s = tinggi * (.24 + r() * .15) * (jauh ? 1.35 : 1), g = kartu(s, s, 0); g.translate(0, -s / 2, 0); g.applyMatrix4(matriks(u.x + (r() - .5) * tinggi * .36, u.y + (r() - .45) * tinggi * .26, u.z + (r() - .5) * tinggi * .36, (r() - .5) * 1.6, r() * 6.28, r() * 6.28)); daun.push(g); }
   const d = mergeGeometries(daun); normalPusat(d, c); return { batang: mergeGeometries(batang), daun: d };
 }
-function kelapa(seed, tinggi = 11) {
-  const r = acak(seed), l = 1 + r() * 1.6, P = [[0, -.3, 0], [l * .15, tinggi * .3, 0], [l * .55, tinggi * .7, 0], [l, tinggi, 0]], b = pipa(P, .2, .11, 8, 16), daun = [];
-  const p = b.attributes.position; for (let i = 0; i <= 16; i++) if (i % 2) for (let j = 0; j <= 8; j++) { const q = i * 9 + j; p.setX(q, p.getX(q) + (j / 8 - .5) * .02); }
-  for (let i = 0; i < 28; i++) { const lap = i / 28, g = kartu(1.75, 4 + r() * .8, 2, 7, 1.35 + lap * .9, .5); g.applyMatrix4(matriks(l, tinggi - .05, 0, .12 + lap * 1.3, i * 2.4 + r() * .3, 0)); daun.push(g); }
-  const d = mergeGeometries(daun); normalPusat(d, new V3(l, tinggi - 1.6, 0), .5); const bh = [];
-  for (let i = 0; i < 7; i++) { const g = new T.IcosahedronGeometry(.15, 1); g.scale(1, 1.25, 1); g.translate(l + Math.cos(i * .9) * .27, tinggi - .3 - (i % 3) * .12, Math.sin(i * .9) * .27); bh.push(g); }
+function kelapa(seed, tinggi = 11, jauh = false) {
+  const r = acak(seed), l = 1 + r() * 1.6, P = [[0, -.3, 0], [l * .15, tinggi * .3, 0], [l * .55, tinggi * .7, 0], [l, tinggi, 0]], b = jauh ? pipa(P, .2, .11, 4, 5) : pipa(P, .2, .11, 8, 16), daun = [], np = jauh ? 17 : 28;
+  const p = b.attributes.position; if (!jauh) for (let i = 0; i <= 16; i++) if (i % 2) for (let j = 0; j <= 8; j++) { const q = i * 9 + j; p.setX(q, p.getX(q) + (j / 8 - .5) * .02); }
+  for (let i = 0; i < np; i++) { const lap = i / np, g = kartu(jauh ? 2.1 : 1.75, 4 + r() * .8, 2, jauh ? 3 : 7, 1.35 + lap * .9, .5); g.applyMatrix4(matriks(l, tinggi - .05, 0, .12 + lap * 1.3, i * 2.4 + r() * .3, 0)); daun.push(g); }
+  const d = mergeGeometries(daun); normalPusat(d, new V3(l, tinggi - 1.6, 0), .5); if (jauh) return { batang: b, daun: d }; const bh = [];
+  for (let i = 0; i < 7; i++) { const g = new T.IcosahedronGeometry(.15, 0); g.scale(1, 1.25, 1); g.translate(l + Math.cos(i * .9) * .27, tinggi - .3 - (i % 3) * .12, Math.sin(i * .9) * .27); bh.push(g); }
   return { batang: b, daun: d, buah: mergeGeometries(bh) };
 }
 function pisang(seed) {
@@ -62,17 +62,17 @@ export function bahanDaun(tex, k = 1) {
 }
 /** daftar: [jenis, x, z, skala] */
 export function tanam(scene, tex, daftar, tinggi, kualitas) {
-  const N = [80, 130, 200][kualitas], jenis = { rindang: pohonRindang(3, 9, N), rindang2: pohonRindang(11, 7.5, N), rindang3: pohonRindang(29, 11, N), kelapa: kelapa(5, 11), kelapa2: kelapa(8, 13.5), pisang: pisang(4), semak: semak(6), semak2: semak(9) };
+  const buat = q => { const N = q ? [34, 55, 90][kualitas] : [90, 150, 210][kualitas]; return { rindang: pohonRindang(3, 9, N, q), rindang2: pohonRindang(11, 7.5, N, q), rindang3: pohonRindang(29, 11, N, q), kelapa: kelapa(5, 11, q), kelapa2: kelapa(8, 13.5, q), pisang: pisang(4), semak: semak(6), semak2: semak(9) }; };
   const kulit = new T.MeshStandardMaterial({ map: tex.kulit, normalMap: tex.kulit_n, roughness: .95 }), hijau = new T.MeshStandardMaterial({ map: tex.kulit, color: 0xa9c06a, roughness: .7 }), buah = new T.MeshStandardMaterial({ color: 0x8a9a38, roughness: .5 }), daun = bahanDaun(tex);
   const r = acak(77), c = new T.Color(), grup = new T.Group();
-  for (const j in jenis) {
-    const L = daftar.filter(d => d[0] === j); if (!L.length) continue; const M = L.map(([, x, z, s = 1]) => matriks(x, tinggi(x, z) - .08, z, 0, r() * 6.28, 0, [s, s * (.92 + r() * .16), s]));
+  for (const jauh of [false, true]) { const jenis = buat(jauh); for (const j in jenis) {
+    const L = daftar.filter(d => d[0] === j && Math.hypot(d[1], d[2] + 15) > 78 === jauh); if (!L.length) continue; const M = L.map(([, x, z, s = 1]) => matriks(x, tinggi(x, z) - .08, z, 0, r() * 6.28, 0, [s, s * (.92 + r() * .16), s]));
     for (const [bg, geo] of Object.entries(jenis[j])) {
       const m = new T.InstancedMesh(geo, bg === 'daun' ? daun : bg === 'buah' ? buah : j === 'pisang' ? hijau : kulit, L.length); M.forEach((q, i) => m.setMatrixAt(i, q));
       if (bg === 'daun') L.forEach((_, i) => { const k = .8 + r() * .36; m.setColorAt(i, c.setRGB(k * (.92 + r() * .2), k, k * .86)); });
-      m.castShadow = true; m.receiveShadow = bg !== 'daun' || kualitas > 1; m.computeBoundingSphere(); grup.add(m);
+      m.castShadow = !jauh; m.receiveShadow = !jauh && (bg !== 'daun' || kualitas > 1); m.computeBoundingSphere(); grup.add(m);
     }
-  }
+  } }
   scene.add(grup); return grup;
 }
 /** Rumpun rumput mengikuti pemain: letaknya dibungkus di shader, jadi tidak ada tepi yang terlihat. */

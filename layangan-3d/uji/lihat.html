@@ -1,0 +1,6 @@
+<body style="margin:0"><script type="module">
+import {T} from './js/bantu.js';import {muatSemua} from './js/muat.js';import {buatDunia} from './js/dunia.js';import {Angin} from './js/fisika.js';
+const q=new URLSearchParams(location.search),K=+(q.get('k')??1),r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;document.body.append(r.domElement);
+try{const s=new T.Scene(),c=new T.PerspectiveCamera(68,innerWidth/innerHeight,.05,1600),tex=await muatSemua(r,()=>{}),D=await buatDunia(s,r,tex,K),a=new Angin();a.langkah(.1);
+window.foto=(x,y,z,yaw,pitch,fov=68)=>{c.fov=fov;c.updateProjectionMatrix();c.position.set(x,D.tinggi(x,z)+y,z);c.rotation.set(pitch,yaw,0,'YXZ');D.langkah(.016,3,c,a);r.render(s,c);return JSON.stringify(r.info.render)};window.siap=1;}catch(e){window.gagal=e.stack}
+</script>
