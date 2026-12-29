@@ -9,7 +9,10 @@
 - Benang ganda: ada dua objek (tabung 1,2 m di adegan tangan dan pita utama) dengan arah sedikit berbeda. Kini satu geometri `Pita`, digambar dalam dua rentang bersambung. Jangan menambah garis benang lain.
 - Tangan bergetar: getaran sinus buatan yang membesar menurut tegangan. Kini pegas teredam kritis. `uji/getar.cjs`: kanan 2,73 mm menjadi 0,02 mm per bingkai.
 
+- Tangan (29 Desember 21.01, branch `tangan-halus`; aturan lengkap `PROMPT-TANGAN.md`): gulungan dulu berputar dari setiap perubahan panjang benang, jadi ikut berputar saat menarik (36 radian per 5 detik). Kini hanya saat engkol dipegang atau benang keluar; hasil tarikan menjadi `sisa` yang melengkung (tampilan saja). Tangan dan lengan satu kulit, dibuat `alat/tangan.py` dari model asli (`git show 9f095f9:adu-layangan/aset/tangan.glb`); tulang ke-26 `lengan`.
+
 **Keputusan**
+- Jalur benang di tangan 4 titik: gulungan, bibir piringan, lengkung sisa, jepitan jari. `Pita.gambar(..., sudut)` membuat benang patah di jepitan; tanpa itu lengkungnya melewati jari dan tampak bercabang.
 - Fisika sendiri, langkah tetap 1/120 detik, gambar dihaluskan di antara dua langkah. `Kendali` satu-satunya jalur masukan ke layangan.
 - `Ruang` menentukan semuanya; klien hanya mengirim masukan 20 kali per detik. Klien meramal layangannya sendiri lalu melunasi selisih pelan. Angin fungsi murni dari waktu ruang.
 - Benang: gerak benang dikali tegangan dan sudut silang memotong; benang yang ikut bergerak lebih tahan. Semua kursi mulai pada z sama, karena selisih 1 m memberi keuntungan 63 banding 37.
@@ -23,4 +26,4 @@
 
 **Belum:** diuji di HP dan GPU sungguhan; layangan tersangkut pohon; ranked.
 
-**Berikutnya:** menunggu masukan pemilik; bila ramai, pasang server.
+**Berikutnya:** pemilik menyetujui penggabungan `tangan-halus` ke `main` (langsung tayang); bila ramai, pasang server.
