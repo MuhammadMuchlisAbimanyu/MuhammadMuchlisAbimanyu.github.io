@@ -3,6 +3,7 @@
 Simulasi bermain layangan dari mata sendiri, di browser. Three.js (WebGL 2), tanpa proses build: buka `index.html` lewat server web apa pun.
 
 - Menjalankan di komputer: `npx http-server .` lalu buka alamat yang muncul.
+- **Sebelum memasang, selalu jalankan `python3 alat/versi.py`.** Tanpa itu browser bisa mencampur halaman baru dengan berkas lama.
 - Memasang: salin folder ini ke hosting statis (GitHub Pages, Netlify, Vercel). Tidak ada kunci, server, atau basis data.
 - Uji: `node uji/fisika.mjs`, `node uji/ruang.mjs`, `node uji/main.cjs`, `node uji/mabar.cjs`, `node uji/getar.cjs` (tiga terakhir perlu Playwright dan Chrome). `uji/sambung.html` menguji perantara internet asli tanpa grafis.
 

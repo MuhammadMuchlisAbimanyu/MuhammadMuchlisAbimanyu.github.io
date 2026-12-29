@@ -16,7 +16,7 @@
 - Tanpa server, ruang berjalan di browser pembuat ruang (perantara MQTT umum). Server siap di `server/`, belum dipasang.
 - Ranked belum dibuat: perlu server, akun, dan basis data. Tombolnya sengaja tidak ada.
 
-**Jebakan:** `absarc` lebih dari 2 pi menghasilkan busur kosong. `alphaToCoverage` merusak daun jauh. Kunci objek seperti `__proto__` lolos bila memakai `TABEL[x]`, pakai `Object.hasOwn`.
+**Jebakan:** GitHub Pages menyimpan berkas 10 menit; pemilik pernah mendapat `index.html` baru dengan js dan css lama, sehingga tombol Main bareng mati. Selalu jalankan `python3 alat/versi.py` sebelum memasang. `absarc` lebih dari 2 pi menghasilkan busur kosong. `alphaToCoverage` merusak daun jauh. Kunci objek seperti `__proto__` lolos bila memakai `TABEL[x]`, pakai `Object.hasOwn`.
 
 **Belum:** diuji di HP dan GPU sungguhan; layangan tersangkut pohon; ranked.
 
