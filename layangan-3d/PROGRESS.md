@@ -1,7 +1,7 @@
 # Layangan Kampung 3D: catatan lanjutan
 
 **Tujuan:** simulasi layangan 3D orang pertama yang langsung dimainkan lewat link. Diminta pemilik 29 Desember 2026 lewat prompt panjang (dunia kampung Indonesia, dua tangan bertulang, benang dan angin berfisika, 5 layangan, 4 gulungan, suara, menu, HP dan laptop).
-**Alamat:** https://muhammadmuchlisabimanyu.github.io/layangan-3d/
+**Alamat rencana:** https://muhammadmuchlisabimanyu.github.io/layangan-3d/ (belum tayang; branch `layangan-3d` menunggu izin pemilik untuk digabung ke `main`).
 
 **Selesai:** semua fase prompt. Peta berkas di `README.md`.
 
