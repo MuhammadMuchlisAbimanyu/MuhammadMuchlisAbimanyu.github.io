@@ -8,7 +8,7 @@
 **Lawan bot (29 Desember 21.44):** tombol Lawan bot di menu, 1 sampai 5 bot, tiga tingkat. `Mabar.buat({solo})` memakai `Ruang` yang sama di perangkat sendiri tanpa internet; `js/bot.js` hanya mengirim masukan seperti pemain. Pemilik meminta bot **aktif, tidak pasif**: selalu ada satu bot yang memburu manusia, dan `uji/bot.mjs` menolak bot yang tidak menyerang pemain diam. Benang bersilangan hanya bila arah DAN tingginya sama, jadi keduanya dikejar. Jeda menghentikan pertandingan bot (`Mabar.jeda`).
 **Suara angin** terlalu ribut menurut pemilik: diturunkan 13 dB, ada bilah Suara angin di Jeda (`volAngin`, .5 = wajar).
 
-**Fisika diaudit ulang (29 Desember 22.30, branch `fisika-asli`):** permintaan pemilik "semirip mungkin dengan yang asli". Temuan, rumus, dan angka sebelum dan sesudah di `FISIKA.md`; ukur ulang dengan `node uji/audit.mjs`. Setir layangan sekarang berupa gaya putar, jadi bot dan uji memakai `Layangan.setirKe(dx)`, jangan setir sebanding jarak. `tajam` disetel ulang lewat simulasi. Di Lawan bot, manusia berdiri di tengah barisan (`Ruang.tengah`).
+**Fisika diaudit ulang (29 Desember 22.30):** permintaan pemilik "semirip mungkin dengan yang asli". Temuan, rumus, dan angka sebelum dan sesudah di `FISIKA.md`; ukur ulang dengan `node uji/audit.mjs`. Setir layangan sekarang berupa gaya putar, jadi bot dan uji memakai `Layangan.setirKe(dx)`, jangan setir sebanding jarak. `tajam` disetel ulang lewat simulasi. Di Lawan bot, manusia berdiri di tengah barisan (`Ruang.tengah`).
 **Karakter:** celana ikut terangkat karena titik kain di dekat telapak tangan menempel ke tulang tangan; diperbaiki di `bobot()` `alat/orang.py`, dijaga assert.
 
 **Penyebab bug yang diperbaiki**
@@ -32,4 +32,4 @@
 
 **Belum:** diuji di HP dan GPU sungguhan; layangan tersangkut pohon; ranked.
 
-**Berikutnya:** pemilik menyetujui penggabungan `fisika-asli` ke `main`; bila ramai, pasang server.
+**Berikutnya:** menunggu masukan pemilik tentang rasa fisika baru; bila ramai, pasang server.
