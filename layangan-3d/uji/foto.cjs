@@ -1,0 +1,7 @@
+// node uji/foto.cjs keluar.png "x,y,z,yaw,pitch[,fov]" ... : potret dunia dari beberapa sudut
+const {chromium}=require('/opt/npm-tools/node_modules/playwright'),fs=require('fs'),http=require('http'),path=require('path'),R=path.join(__dirname,'..');
+const mt={js:'text/javascript',mjs:'text/javascript',html:'text/html',css:'text/css',webp:'image/webp',glb:'model/gltf-binary',woff2:'font/woff2'};
+http.createServer((q,r)=>{let f=q.url.split('?')[0].slice(1)||'index.html';f=f==='lihat.html'?'/tmp/lihat.html':path.join(R,f);fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':mt[f.split('.').pop()]||'text/plain'});r.end(d)})}).listen(8130);
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-proxy-server']}),p=await b.newPage({viewport:{width:1100,height:620}});p.on('console',m=>['error','warning'].includes(m.type())&&console.log(m.text().slice(0,900)));p.on('pageerror',e=>console.log(e.stack));
+await p.goto('http://localhost:8130/lihat.html?k='+(process.env.K||1));await p.waitForFunction(()=>window.siap||window.gagal,null,{timeout:180000});const g=await p.evaluate(()=>window.gagal);if(g){console.log(g);process.exit(1)}
+let i=0;for(const a of process.argv.slice(3)){console.log(await p.evaluate(a=>foto(...a),a.split(',').map(Number)));await p.screenshot({path:process.argv[2].replace('.png',`${i++}.png`),timeout:180000})}process.exit()})();
