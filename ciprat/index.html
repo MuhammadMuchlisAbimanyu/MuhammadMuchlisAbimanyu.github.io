@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Ciprat</title>
+<meta name="description" content="Game paintball 3D di browser. Lawan bot atau ajak teman lewat link, tanpa memasang apa pun.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#1d2340">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23ff7a1a' d='M23 5c6 0 7 6 11 8s9 3 8 9-6 5-6 9 1 11-6 11-5-6-10-6-9 3-12-2 2-8 1-12-5-7-1-12 9-5 15-5Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="gaya.css"></head><body>
+<canvas id="panggung" aria-label="Arena permainan"></canvas>
+<div id="muat" role="status"><h1>Ciprat</h1><p>Mengaduk cat</p></div>
+
+<main id="menu" hidden>
+  <div class="judul"><h1>Ciprat</h1><p>Siapa yang badannya penuh cat, keluar.</p></div>
+  <div class="aksi"><button class="utama" id="mBot">Lawan bot</button><button class="utama toska" id="mBareng">Main bareng</button><button class="kedua" id="mAtur">Pengaturan</button></div>
+  <section class="rakit" aria-label="Tokoh dan penanda">
+    <label>Nama<input id="nama" maxlength="12" autocomplete="off" spellcheck="false"></label>
+    <h2>Tokoh</h2><div class="pil" id="pTokoh"></div><h2>Penanda</h2><div class="pil" id="pSenjata"></div><p id="ketSenjata"></p>
+  </section>
+</main>
+
+<div id="hud" hidden>
+  <div id="arahKena" aria-hidden="true"></div><div id="masker" aria-hidden="true"></div><div id="teropong" hidden aria-hidden="true"></div>
+  <div id="bidikan" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><em id="tanda"></em></div><div id="halang" hidden aria-hidden="true"></div>
+  <canvas id="peta" width="272" height="176" aria-hidden="true"></canvas>
+  <div id="skor"><b id="sA" class="a"></b><div><time id="waktu"></time><span id="ket"></span></div><b id="sB" class="b"></b></div>
+  <ul id="kabar"></ul>
+  <div id="pesan" aria-live="polite"><b></b><span></span></div>
+  <div id="badan"><svg viewBox="0 0 60 92" aria-hidden="true"><defs><clipPath id="sil"><path d="M30 2c11 0 18 7 18 17 0 7-3 12-8 15 8 2 12 8 13 17l1 12c0 4-7 4-8 0l-2-10v10c0 8 1 14 2 22 1 6-11 6-12 0l-2-16h-4l-2 16c-1 6-13 6-12 0 1-8 2-14 2-22V53l-2 10c-1 4-8 4-8 0l1-12c1-9 5-15 13-17-5-3-8-8-8-15C12 9 19 2 30 2Z"/></clipPath></defs><g clip-path="url(#sil)"><rect width="60" height="92" fill="#fff6e6"/><path id="isiBadan" d="M-4 0c8-6 14 5 22 0s14 5 22 0 14 4 26 0v110H-4Z"/></g></svg><div><span id="basah"></span><div class="bilah" title="Udara"><i id="udara"></i></div></div></div>
+  <div id="amunisi"><div><b id="isi"></b><span id="pod"></span></div><p id="senjata"></p><p id="lempar"></p></div>
+  <div id="jaringan"></div>
+  <div id="sentuh" hidden><div id="areaKiri"></div><div id="areaKanan"></div><div id="tuas"><i></i></div>
+    <button data-t="intipKi" class="t q">Intip kiri</button><button data-t="intipKa" class="t e">Intip kanan</button>
+    <button data-t="tembak" class="t api" aria-label="Tembak"></button><button data-t="bidik" data-tetap class="t bdk">Bidik</button><button data-t="lompat" class="t lpt">Lompat</button><button data-t="jongkok" data-tetap class="t jkk">Jongkok</button>
+    <button data-t="isi" class="t isi">Isi</button><button id="tGanti" class="t gnt">Ganti</button><button data-t="balon" class="t bln">Balon</button><button data-t="asap" class="t asp">Asap</button><button data-t="tepuk" class="t tpk">Tepuk</button></div>
+  <button id="bJeda" aria-label="Jeda"><i></i><i></i></button>
+  <button id="klik" hidden>Klik untuk main</button>
+</div>
+
+<div id="papan" hidden><table><thead><tr><th>Pemain</th><th>Poin</th><th>Keluar</th><th>Cat</th></tr></thead><tbody></tbody></table></div>
+
+<div class="lapis" id="lSiap" hidden role="dialog" aria-labelledby="siapJudul"><div class="panel"><header><h2 id="siapJudul"></h2><button class="polos" data-tutup>Kembali</button></header>
+  <section id="gabung"><label>Punya kode ruang?<span class="gab"><input id="kode" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Kode atau link"><button class="kedua" id="bGabung">Gabung</button></span></label><h3>Atau buat ruang baru</h3></section>
+  <div class="mode" id="pMode"></div>
+  <div class="dua"><div><h3>Bot</h3><div class="pil" id="pTingkat"><button value="santai">Santai</button><button value="lincah">Lincah</button><button value="jago">Jago</button></div></div><div><h3>Jumlah pemain</h3><div class="pil" id="pMaks"><button value="4">4</button><button value="6">6</button><button value="8">8</button></div></div></div>
+  <p class="galat" id="galat" role="alert"></p><button class="utama" id="bMulai"></button></div></div>
+
+<div class="lapis" id="lJeda" hidden role="dialog" aria-labelledby="jedaJudul"><div class="panel"><header><h2 id="jedaJudul">Jeda</h2></header>
+  <div class="tumpuk"><button class="utama" id="bLanjut">Lanjut main</button><button class="utama toska" id="bAjak">Ajak teman</button></div>
+  <div id="kotakLink" hidden><p>Kirim link ini. Teman langsung masuk, tanpa memasang apa pun.</p><span class="gab"><input id="link" readonly aria-label="Link ruang"><button class="kedua" id="bSalin">Salin</button></span></div>
+  <h3>Penanda berikutnya</h3><div class="pil" id="pGanti"></div>
+  <details><summary>Cara bermain</summary><div id="cara"></div></details>
+  <div class="tumpuk"><button class="kedua" id="bAtur">Pengaturan</button><button class="kedua" id="bKeluar">Keluar ke menu</button></div></div></div>
+
+<div class="lapis" id="lAtur" hidden role="dialog" aria-labelledby="aturJudul"><div class="panel"><header><h2 id="aturJudul">Pengaturan</h2><button class="polos" data-tutup>Kembali</button></header>
+  <label class="geser">Kepekaan<input type="range" id="aPeka" min="0.2" max="3" step="0.05"><output></output></label>
+  <label class="geser">Kepekaan saat bidik<input type="range" id="aPekaB" min="0.3" max="2" step="0.05"><output></output></label>
+  <label class="geser">Volume<input type="range" id="aVol" min="0" max="1" step="0.05"><output></output></label>
+  <h3>Kualitas gambar</h3><div class="pil" id="aMutu"><button value="auto">Otomatis</button><button value="0">Ringan</button><button value="1">Sedang</button><button value="2">Tinggi</button></div>
+  <label class="centang"><input type="checkbox" id="aBalik">Balik arah naik turun</label></div></div>
+
+<div class="lapis" id="lHasil" hidden role="dialog" aria-labelledby="hJudul"><div class="panel"><h2 id="hJudul"></h2><p id="hKet"></p><table><thead><tr><th>Pemain</th><th>Poin</th><th>Keluar</th><th>Cat</th></tr></thead><tbody></tbody></table><div class="tumpuk"><button class="utama" id="bLagi">Main lagi</button><button class="kedua" id="bSelesai">Ke menu</button></div></div></div>
+<div id="putar"><p>Putar HP mendatar</p></div>
+<script type="module" src="js/main.js"></script></body></html>
