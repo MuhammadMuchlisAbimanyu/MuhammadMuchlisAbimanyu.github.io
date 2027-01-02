@@ -10,7 +10,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 .kedua{background:#fff6e61f;font-size:17px;min-height:48px;padding:8px 20px}.kedua:hover{background:#fff6e633}.polos{min-height:48px;padding:0 10px;text-decoration:underline;text-underline-offset:4px}
 input:not([type=range],[type=checkbox]){width:100%;min-height:48px;border:2px solid #fff6e640;border-radius:12px;background:#10142a;padding:8px 14px;user-select:text;-webkit-user-select:text}
 .pil{display:flex;flex-wrap:wrap;gap:8px}.pil button{min-height:46px;padding:8px 16px;border-radius:12px;background:#fff6e61a}.pil button:hover{background:#fff6e62e}.pil [aria-pressed=true]{background:var(--krem);color:var(--tinta)}
-#muat{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--tinta);z-index:9}#muat h1{color:var(--jingga)}
+#muat{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--tinta);z-index:9}#muat h1{color:var(--jingga);margin-bottom:34px}#muat p{padding:0 20px}
 #menu{position:fixed;inset:0;display:grid;grid-template:1fr auto/auto minmax(280px,360px);justify-content:space-between;padding:clamp(18px,5vh,56px) clamp(20px,5vw,80px);pointer-events:none}#menu>*{pointer-events:auto}
 .judul{align-self:start;color:var(--tinta)}.judul h1{color:var(--krem);text-shadow:0 6px 0 var(--tinta),3px 0 0 var(--tinta),-3px 0 0 var(--tinta),0 -3px 0 var(--tinta)}.judul p{margin-top:16px;font-size:20px;background:var(--krem);padding:5px 14px;border-radius:10px;display:inline-block}
 .aksi{grid-row:2;display:flex;flex-direction:column;gap:14px;align-items:stretch;width:260px}.aksi .utama{min-height:62px;font-size:25px}.aksi .kedua{background:var(--tinta)}

@@ -3,10 +3,11 @@
 <meta name="description" content="Game paintball 3D di browser. Lawan bot atau ajak teman lewat link, tanpa memasang apa pun.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#1d2340">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23ff7a1a' d='M23 5c6 0 7 6 11 8s9 3 8 9-6 5-6 9 1 11-6 11-5-6-10-6-9 3-12-2 2-8 1-12-5-7-1-12 9-5 15-5Z'/%3E%3C/svg%3E">
-<script type="importmap">{"imports":{"./js/arena.js":"./js/arena.js?v=2c530d6b","./js/aturan.js":"./js/aturan.js?v=2c530d6b","./js/bentuk.js":"./js/bentuk.js?v=2c530d6b","./js/bot.js":"./js/bot.js?v=2c530d6b","./js/dunia.js":"./js/dunia.js?v=2c530d6b","./js/efek.js":"./js/efek.js?v=2c530d6b","./js/jaring.js":"./js/jaring.js?v=2c530d6b","./js/kendali.js":"./js/kendali.js?v=2c530d6b","./js/laga.js":"./js/laga.js?v=2c530d6b","./js/main.js":"./js/main.js?v=2c530d6b","./js/suara.js":"./js/suara.js?v=2c530d6b","./js/tokoh.js":"./js/tokoh.js?v=2c530d6b","./js/ui.js":"./js/ui.js?v=2c530d6b","./pustaka/three.min.js":"./pustaka/three.min.js?v=2c530d6b"}}</script>
-<link rel="stylesheet" href="gaya.css?v=2c530d6b"></head><body>
+<script type="importmap">{"imports":{"./js/arena.js":"./js/arena.js?v=d95d4c66","./js/aturan.js":"./js/aturan.js?v=d95d4c66","./js/bentuk.js":"./js/bentuk.js?v=d95d4c66","./js/bot.js":"./js/bot.js?v=d95d4c66","./js/dunia.js":"./js/dunia.js?v=d95d4c66","./js/efek.js":"./js/efek.js?v=d95d4c66","./js/jaring.js":"./js/jaring.js?v=d95d4c66","./js/kendali.js":"./js/kendali.js?v=d95d4c66","./js/laga.js":"./js/laga.js?v=d95d4c66","./js/main.js":"./js/main.js?v=d95d4c66","./js/suara.js":"./js/suara.js?v=d95d4c66","./js/tokoh.js":"./js/tokoh.js?v=d95d4c66","./js/ui.js":"./js/ui.js?v=d95d4c66","./pustaka/three.min.js":"./pustaka/three.min.js?v=d95d4c66"}}</script>
+<link rel="stylesheet" href="gaya.css?v=d95d4c66"></head><body>
 <canvas id="panggung" aria-label="Arena permainan"></canvas>
 <div id="muat" role="status"><h1>Ciprat</h1><p>Mengaduk cat</p></div>
+<script>addEventListener('error',()=>{const p=document.querySelector('#muat p');if(p)p.textContent='Gagal dimuat. Muat ulang halaman, atau coba Chrome terbaru dengan akselerasi perangkat keras menyala.'})</script>
 
 <main id="menu" hidden>
   <div class="judul"><h1>Ciprat</h1><p>Siapa yang badannya penuh cat, keluar.</p></div>
@@ -59,4 +60,4 @@
 
 <div class="lapis" id="lHasil" hidden role="dialog" aria-labelledby="hJudul"><div class="panel"><h2 id="hJudul"></h2><p id="hKet"></p><table><thead><tr><th>Pemain</th><th>Poin</th><th>Keluar</th><th>Cat</th></tr></thead><tbody></tbody></table><div class="tumpuk"><button class="utama" id="bLagi">Main lagi</button><button class="kedua" id="bSelesai">Ke menu</button></div></div></div>
 <div id="putar"><p>Putar HP mendatar</p></div>
-<script type="module" src="js/main.js?v=2c530d6b"></script></body></html>
+<script type="module" src="js/main.js?v=d95d4c66"></script></body></html>
