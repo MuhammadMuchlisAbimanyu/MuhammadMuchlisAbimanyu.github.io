@@ -1,6 +1,7 @@
 // Pabrik Ciprat: langit, cahaya, arena, dan pemandangan kejauhan. Ukurannya seluruhnya dari arena.js.
-import { T, kotak, bola, tabung, cincin, mat, Rakit, acakTetap, WARNA } from './bentuk.js';
+import { T, kotak as kotakHalus, bola, tabung, cincin, mat, Rakit, acakTetap, WARNA } from './bentuk.js';
 import { BALOK, LUAS, TANJAKAN, KUALI } from './arena.js';
+const kotak = (w, h, d, r, s = 2) => kotakHalus(w, h, d, r, s); // dua ruas per sudut cukup: segitiga arena tinggal setengahnya
 const halus = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function lantaiKanvas() {
   const c = document.createElement('canvas'); c.width = 2176; c.height = 1408; const g = c.getContext('2d'), k = 32, X = x => (x + LUAS.x) * k, Z = z => (z + LUAS.z) * k, a = acakTetap(41); g.fillStyle = '#cfc8b8'; g.fillRect(0, 0, c.width, c.height);

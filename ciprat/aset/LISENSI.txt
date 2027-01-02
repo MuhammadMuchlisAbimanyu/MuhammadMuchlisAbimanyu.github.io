@@ -1,0 +1,2 @@
+judul.woff2: Lilita One, Juan Montoreano, SIL Open Font License 1.1 (https://openfontlicense.org)
+teks.woff2: Baloo 2 (tebal 800), Ek Type, SIL Open Font License 1.1 (https://openfontlicense.org)
